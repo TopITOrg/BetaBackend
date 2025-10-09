@@ -18,4 +18,7 @@ func UserController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup.GET("/", func(context *gin.Context) {
 		handlers.GetUserHandler(context, wrapper)
 	})
+	routerGroup.PUT("/update", func(context *gin.Context) {
+		handlers.UpdateUserHandler(context, wrapper)
+	})
 }

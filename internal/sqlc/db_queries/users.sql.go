@@ -163,3 +163,58 @@ func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, er
 	)
 	return i, err
 }
+
+const updateUser = `-- name: UpdateUser :one
+UPDATE users
+SET
+    full_name = COALESCE($1, full_name),
+    social_network_link = COALESCE($2, social_network_link),
+    phone_number = COALESCE($3, phone_number),
+    email = COALESCE($4, email),
+    birth_date = COALESCE($5, birth_date),
+    role = COALESCE($6, role),
+    password = COALESCE($7, password),
+    group_id = COALESCE($8, group_id)
+WHERE id = arg('id')
+RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
+`
+
+type UpdateUserParams struct {
+	FullName          *string
+	SocialNetworkLink *string
+	PhoneNumber       *string
+	Email             *string
+	BirthDate         **time.Time
+	Role              *string
+	Password          *[]byte
+	GroupID           *int64
+}
+
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUser,
+		arg.FullName,
+		arg.SocialNetworkLink,
+		arg.PhoneNumber,
+		arg.Email,
+		arg.BirthDate,
+		arg.Role,
+		arg.Password,
+		arg.GroupID,
+	)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.FullName,
+		&i.SocialNetworkLink,
+		&i.PhoneNumber,
+		&i.Email,
+		&i.BirthDate,
+		&i.Role,
+		&i.Password,
+		&i.GroupID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}

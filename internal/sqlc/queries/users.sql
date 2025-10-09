@@ -42,3 +42,18 @@ INSERT INTO users
 VALUES
 (@full_name, @social_network_link, @phone_number, @email, @birth_date, @role, @password, @group_id)
 RETURNING *;
+
+
+-- name: UpdateUser :one
+UPDATE users
+SET
+    full_name = COALESCE(sqlc.narg('full_name'), full_name),
+    social_network_link = COALESCE(sqlc.narg('social_network_link'), social_network_link),
+    phone_number = COALESCE(sqlc.narg('phone_number'), phone_number),
+    email = COALESCE(sqlc.narg('email'), email),
+    birth_date = COALESCE(sqlc.narg('birth_date'), birth_date),
+    role = COALESCE(sqlc.narg('role'), role),
+    password = COALESCE(sqlc.narg('password'), password),
+    group_id = COALESCE(sqlc.narg('group_id'), group_id)
+WHERE id = arg('id')
+RETURNING *;
