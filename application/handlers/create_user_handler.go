@@ -67,18 +67,26 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	accessToken, refreshToken, tokenGenerationError := wrapper.JwtHandler.GenerateJwtPair(userClaims, fmt.Sprintf("%d", user.ID))
 	if tokenGenerationError != nil {
-		fmt.Println(claimsMappingError)
+		fmt.Println(tokenGenerationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
 		return
 	}
 
+	userWithGroup, err := wrapper.Db.Queries.GetUserById(ctx, user.ID)
+	if err != nil {
+		fmt.Println(err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+	}
+
 	var response create_user.CreateUserResponse
 
 	responseMappingError := mapper.Mapper{}.Map(
 		&response,
-		user,
+		userWithGroup,
 		struct {
 			AccessToken  string
 			RefreshToken string
