@@ -8,6 +8,27 @@ import (
 	"time"
 )
 
+type Club struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	TeacherID              int64
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	RequiredWorkoutPerWeek time.Time
+	UpdatedAt              time.Time
+	IsDeleted              bool
+}
+
+type EducationLevel struct {
+	ID        int64
+	Name      string
+	CreatedAt time.Time
+	IsDeleted bool
+}
+
 type Group struct {
 	ID             int64
 	Institute      string
@@ -24,6 +45,13 @@ type GroupType struct {
 	ID        int64
 	Name      string
 	CreatedAt time.Time
+	UpdatedAt time.Time
+	IsDeleted bool
+}
+
+type SportType struct {
+	ID        int64
+	Name      string
 	UpdatedAt time.Time
 	IsDeleted bool
 }
