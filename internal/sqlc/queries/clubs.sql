@@ -5,7 +5,7 @@ VALUES
     (@name, @description, @sport_type_id, @teacher_id, @total_places, @place, @education_level_id, @required_workout_per_week)
     RETURNING *;
 
--- name: ModifyClubForRequest :one
+-- name: ModifyClubForResponse :one
 SELECT
     clubs.id,
     clubs.name,
