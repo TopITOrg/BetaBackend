@@ -45,7 +45,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	clubResponse, err := wrapper.Db.Queries.ModifyClubForRequest(ctx, club.ID)
+	clubResponse, err := wrapper.Db.Queries.ModifyClubForResponse(ctx, club.ID)
 	if err != nil {
 		fmt.Println(err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{

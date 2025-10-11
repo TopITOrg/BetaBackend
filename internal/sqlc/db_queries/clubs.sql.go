@@ -58,7 +58,7 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (Club, e
 	return i, err
 }
 
-const modifyClubForRequest = `-- name: ModifyClubForRequest :one
+const modifyClubForResponse = `-- name: ModifyClubForResponse :one
 SELECT
     clubs.id,
     clubs.name,
@@ -80,7 +80,7 @@ WHERE clubs.id = $1
     LIMIT 1
 `
 
-type ModifyClubForRequestRow struct {
+type ModifyClubForResponseRow struct {
 	ID                     int64
 	Name                   string
 	Description            string
@@ -95,9 +95,9 @@ type ModifyClubForRequestRow struct {
 	IsDeleted              bool
 }
 
-func (q *Queries) ModifyClubForRequest(ctx context.Context, id int64) (ModifyClubForRequestRow, error) {
-	row := q.db.QueryRow(ctx, modifyClubForRequest, id)
-	var i ModifyClubForRequestRow
+func (q *Queries) ModifyClubForResponse(ctx context.Context, id int64) (ModifyClubForResponseRow, error) {
+	row := q.db.QueryRow(ctx, modifyClubForResponse, id)
+	var i ModifyClubForResponseRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
