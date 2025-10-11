@@ -17,7 +17,8 @@ type Club struct {
 	TotalPlaces            *int32
 	Place                  string
 	EducationLevelID       int64
-	RequiredWorkoutPerWeek time.Time
+	RequiredWorkoutPerWeek int32
+	CreatedAt              time.Time
 	UpdatedAt              time.Time
 	IsDeleted              bool
 }
