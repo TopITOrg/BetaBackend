@@ -175,7 +175,7 @@ SET
     role = COALESCE($6, role),
     password = COALESCE($7, password),
     group_id = COALESCE($8, group_id)
-WHERE id = arg('id')
+WHERE id = $9
 RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
 `
 
@@ -188,6 +188,7 @@ type UpdateUserParams struct {
 	Role              *string
 	Password          *[]byte
 	GroupID           *int64
+	ID                int64
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
@@ -200,6 +201,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		arg.Role,
 		arg.Password,
 		arg.GroupID,
+		arg.ID,
 	)
 	var i User
 	err := row.Scan(
