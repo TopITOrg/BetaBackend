@@ -11,11 +11,38 @@ import (
 )
 
 const createClub = `-- name: CreateClub :one
-INSERT INTO clubs
-(name, description, sport_type_id, teacher_id, total_places, place, education_level_id, required_workout_per_week)
-VALUES
-    ($1, $2, $3, $4, $5, $6, $7, $8)
+WITH inserted_club AS (
+    INSERT INTO clubs (
+        name, description, sport_type_id, teacher_id, total_places,
+        place, education_level_id, required_workout_per_week
+    )
+    VALUES (
+        $1, $2, $3, $4, $5,
+        $6, $7, $8
+    )
     RETURNING id, name, description, sport_type_id, teacher_id, total_places, place, education_level_id, required_workout_per_week, created_at, updated_at, is_deleted
+)
+SELECT
+    ic.id,
+    ic.name,
+    ic.description,
+    ic.sport_type_id,
+    sport_types.name::text as sport_type,
+    ic.teacher_id,
+    users.full_name::text as teacher,
+    ic.total_places,
+    ic.place,
+    ic.education_level_id,
+    education_levels.name::text as education_level,
+    ic.required_workout_per_week,
+    ic.created_at,
+    ic.updated_at,
+    ic.is_deleted
+FROM inserted_club ic
+         LEFT JOIN users on ic.teacher_id = users.id AND users.is_deleted = false
+         LEFT JOIN sport_types on ic.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         LEFT JOIN education_levels on ic.education_level_id = education_levels.id and education_levels.is_deleted = false
+LIMIT 1
 `
 
 type CreateClubParams struct {
@@ -29,7 +56,25 @@ type CreateClubParams struct {
 	RequiredWorkoutPerWeek int32
 }
 
-func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (Club, error) {
+type CreateClubRow struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	SportType              string
+	TeacherID              int64
+	Teacher                string
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	EducationLevel         string
+	RequiredWorkoutPerWeek int32
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
+	IsDeleted              bool
+}
+
+func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error) {
 	row := q.db.QueryRow(ctx, createClub,
 		arg.Name,
 		arg.Description,
@@ -40,72 +85,18 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (Club, e
 		arg.EducationLevelID,
 		arg.RequiredWorkoutPerWeek,
 	)
-	var i Club
+	var i CreateClubRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
 		&i.Description,
 		&i.SportTypeID,
-		&i.TeacherID,
-		&i.TotalPlaces,
-		&i.Place,
-		&i.EducationLevelID,
-		&i.RequiredWorkoutPerWeek,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.IsDeleted,
-	)
-	return i, err
-}
-
-const modifyClubForResponse = `-- name: ModifyClubForResponse :one
-SELECT
-    clubs.id,
-    clubs.name,
-    clubs.description,
-    sport_types.name::text as sport_type,
-    users.full_name::text as teacher,
-    clubs.total_places,
-    clubs.place,
-    education_levels.name::text as education_level,
-    clubs.required_workout_per_week,
-    clubs.created_at,
-    clubs.updated_at,
-    clubs.is_deleted
-FROM clubs
-        LEFT JOIN users on clubs.teacher_id = users.id AND users.is_deleted = false
-        LEFT JOIN sport_types on clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
-        LEFT JOIN education_levels on clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
-WHERE clubs.id = $1
-    LIMIT 1
-`
-
-type ModifyClubForResponseRow struct {
-	ID                     int64
-	Name                   string
-	Description            string
-	SportType              string
-	Teacher                string
-	TotalPlaces            *int32
-	Place                  string
-	EducationLevel         string
-	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
-	IsDeleted              bool
-}
-
-func (q *Queries) ModifyClubForResponse(ctx context.Context, id int64) (ModifyClubForResponseRow, error) {
-	row := q.db.QueryRow(ctx, modifyClubForResponse, id)
-	var i ModifyClubForResponseRow
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Description,
 		&i.SportType,
+		&i.TeacherID,
 		&i.Teacher,
 		&i.TotalPlaces,
 		&i.Place,
+		&i.EducationLevelID,
 		&i.EducationLevel,
 		&i.RequiredWorkoutPerWeek,
 		&i.CreatedAt,

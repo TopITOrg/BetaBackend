@@ -53,6 +53,7 @@ type GroupType struct {
 type SportType struct {
 	ID        int64
 	Name      string
+	CreatedAt time.Time
 	UpdatedAt time.Time
 	IsDeleted bool
 }

@@ -112,7 +112,7 @@ func (appl *Application) Run() {
 	}
 
 	go func() {
-		fmt.Println("Server started on http://locahost:8080")
+		fmt.Println("Server started on http://localhost:8080")
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			panic(err)
 		}
