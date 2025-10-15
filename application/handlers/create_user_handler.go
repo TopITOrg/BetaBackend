@@ -17,7 +17,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request create_user.CreateUserRequest
 	if err := ctx.ShouldBind(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("can't parse query as error happend: %s", err),
+			"message": fmt.Sprintf("can't parse query as error happened: %s", err),
 		})
 		return
 	}
@@ -74,19 +74,11 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	userWithGroup, err := wrapper.Db.Queries.GetUserById(ctx, user.ID)
-	if err != nil {
-		fmt.Println(err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-	}
-
 	var response create_user.CreateUserResponse
 
 	responseMappingError := mapper.Mapper{}.Map(
 		&response,
-		userWithGroup,
+		user,
 		struct {
 			AccessToken  string
 			RefreshToken string

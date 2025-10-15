@@ -34,7 +34,7 @@ func AuthMiddleware(wrapper *service_wrapper.Wrapper) gin.HandlerFunc {
 		token := matches[tokenGroupIndex]
 		claims, tokenValidationError := wrapper.JwtHandler.Validate(token, jwt.AccessToken)
 		if tokenValidationError != nil {
-			fmt.Printf("Error happend during token validation: %s\n", tokenValidationError)
+			fmt.Printf("Error happened during token validation: %s\n", tokenValidationError)
 			ctx.Next()
 			return
 		}
