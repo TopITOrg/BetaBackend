@@ -17,7 +17,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request create_user.CreateUserRequest
 	if err := ctx.ShouldBind(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("can't parse query as error happend: %s", err),
+			"message": fmt.Sprintf("can't parse query as error happended: %s", err),
 		})
 		return
 	}

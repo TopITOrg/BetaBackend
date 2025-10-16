@@ -17,7 +17,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request update_user.UpdateUserRequest
 	if err := ctx.ShouldBindJSON(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("Can't parse query as error happend: %s", err),
+			"message": fmt.Sprintf("Can't parse query"),
 		})
 		return
 	}
@@ -39,7 +39,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if paramsMappingError != nil {
 		fmt.Println(paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": fmt.Sprintf("Unknown error1: %s", paramsMappingError),
+			"message": fmt.Sprintf("Unknown error"),
 		})
 		return
 	}
@@ -49,7 +49,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if err != nil {
 		fmt.Println(err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": fmt.Sprintf("Unknown error, %s", err),
+			"message": fmt.Sprintf("Unknown error"),
 		})
 		return
 	}
@@ -60,7 +60,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if claimsMappingError != nil {
 		fmt.Println(claimsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": fmt.Sprintf("Unknown error3: %s", claimsMappingError),
+			"message": fmt.Sprintf("Unknown error"),
 		})
 		return
 	}
@@ -69,7 +69,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if tokenGenerationError != nil {
 		fmt.Println(claimsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": fmt.Sprintf("Unknown error4: %s", tokenGenerationError),
+			"message": fmt.Sprintf("Unknown error"),
 		})
 		return
 	}
@@ -91,7 +91,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if responseMappingError != nil {
 		fmt.Println(responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": fmt.Sprintf("Unknown error5: %s", responseMappingError),
+			"message": fmt.Sprintf("Unknown error"),
 		})
 		return
 	}

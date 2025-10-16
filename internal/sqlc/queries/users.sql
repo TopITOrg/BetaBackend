@@ -55,5 +55,5 @@ SET
     role = COALESCE(sqlc.narg('role'), role),
     password = COALESCE(sqlc.narg('password'), password),
     group_id = COALESCE(sqlc.narg('group_id'), group_id)
-WHERE id = sqlc.arg('id')
+WHERE id = @id
 RETURNING *;
