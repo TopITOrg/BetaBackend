@@ -171,3 +171,14 @@ func (q *Queries) GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, er
 	)
 	return i, err
 }
+
+const sDeleteClub = `-- name: SDeleteClub :exec
+UPDATE clubs
+SET is_deleted = true, updated_at = now()
+WHERE id = $1 AND is_deleted = false
+`
+
+func (q *Queries) SDeleteClub(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, sDeleteClub, id)
+	return err
+}

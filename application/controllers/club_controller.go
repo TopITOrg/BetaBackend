@@ -15,4 +15,7 @@ func ClubController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup.GET("/", func(c *gin.Context) {
 		handlers.GetClubHandler(c, wrapper)
 	})
+	routerGroup.DELETE("/delete", func(context *gin.Context) {
+		handlers.DeleteClubHandler(context, wrapper)
+	})
 }

@@ -55,3 +55,8 @@ FROM clubs c
          LEFT JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
+
+-- name: SDeleteClub :exec
+UPDATE clubs
+SET is_deleted = true, updated_at = now()
+WHERE id = @id AND is_deleted = false;
