@@ -42,3 +42,10 @@ INSERT INTO users
 VALUES
 (@full_name, @social_network_link, @phone_number, @email, @birth_date, @role, @password, @group_id)
 RETURNING *;
+
+-- name: DeleteUser :exec
+UPDATE users
+SET
+    is_deleted = true,
+    updated_at = now()
+WHERE id = @id AND is_deleted = false;
