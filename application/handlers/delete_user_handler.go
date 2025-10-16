@@ -9,13 +9,56 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func DeleteUserHandler(cxt *gin.Context, wrapper *service_wrapper.Wrapper) {
+func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request delete_user.DeleteUserRequest
-	if err := cxt.ShouldBind(&request); err != nil {
-		cxt.JSON(http.StatusBadRequest, gin.H{
+	if err := ctx.ShouldBind(&request); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": fmt.Sprintf("%v", err),
 		})
 		return
 	}
 
+	userID := request.ID
+
+	// Получаем пользователя из базы для проверки пароля
+	currentUser, err := wrapper.Db.Queries.GetUserById(ctx, userID)
+	if err != nil {
+		fmt.Println(err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+		return
+	}
+
+	// Проверяем пароль
+	isValid, err := wrapper.PasswordHandler.VerifyPassword(request.Password, currentUser.Password)
+	if err != nil {
+		fmt.Println(err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Error verifying password",
+		})
+		return
+	}
+
+	if !isValid {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"message": "Invalid password",
+		})
+		return
+	}
+
+	// Удаляем пользователя
+	err = wrapper.Db.Queries.DeleteUser(ctx, userID)
+	if err != nil {
+		fmt.Println(err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, delete_user.DeleteUserResponse{
+		Message: "User deleted successfully",
+		UserID:  userID,
+	})
 }
