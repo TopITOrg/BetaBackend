@@ -12,4 +12,7 @@ func ClubController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup.POST("/create", func(context *gin.Context) {
 		handlers.CreateClubHandler(context, wrapper)
 	})
+	routerGroup.GET("/", func(c *gin.Context) {
+		handlers.GetClubHandler(c, wrapper)
+	})
 }
