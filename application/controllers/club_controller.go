@@ -9,6 +9,9 @@ import (
 
 func ClubController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup := engine.Group("/clubs")
+	routerGroup.PATCH("/update/:id", func(c *gin.Context) {
+		handlers.UpdateClubHandler(c, wrapper)
+	})
 	routerGroup.POST("/get", func(c *gin.Context) {
 		handlers.GetClubHandler(c, wrapper)
 	})

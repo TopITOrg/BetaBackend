@@ -119,6 +119,48 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 	return i, err
 }
 
+const updateClub = `-- name: UpdateClub :exec
+UPDATE clubs
+SET
+    name = COALESCE($1, name),
+    description = COALESCE($2, description),
+    sport_type_id = COALESCE($3, sport_type_id),
+    teacher_id = COALESCE($4, teacher_id),
+    total_places = COALESCE($5, total_places),
+    place = COALESCE($6, place),
+    education_level_id = COALESCE($7, education_level_id),
+    required_workout_per_week = COALESCE($8, required_workout_per_week),
+    updated_at = NOW()
+WHERE clubs.id = $9 AND is_deleted = false
+`
+
+type UpdateClubParams struct {
+	Name                   *string
+	Description            *string
+	SportTypeID            *int64
+	TeacherID              *int64
+	TotalPlaces            *int32
+	Place                  *string
+	EducationLevelID       *int64
+	RequiredWorkoutPerWeek *int32
+	ID                     int64
+}
+
+func (q *Queries) UpdateClub(ctx context.Context, arg UpdateClubParams) error {
+	_, err := q.db.Exec(ctx, updateClub,
+		arg.Name,
+		arg.Description,
+		arg.SportTypeID,
+		arg.TeacherID,
+		arg.TotalPlaces,
+		arg.Place,
+		arg.EducationLevelID,
+		arg.RequiredWorkoutPerWeek,
+		arg.ID,
+	)
+	return err
+}
+
 const getClubByID = `-- name: GetClubByID :one
 SELECT
     c.id,

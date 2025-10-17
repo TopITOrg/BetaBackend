@@ -20,6 +20,7 @@ type Querier interface {
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
 	SDeleteClub(ctx context.Context, id int64) error
+	UpdateClub(ctx context.Context, arg UpdateClubParams) error
 }
 
 var _ Querier = (*Queries)(nil)
