@@ -28,9 +28,9 @@ SELECT
     c.updated_at,
     c.is_deleted
 FROM clubs c
-         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
-         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+         LEFT JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+         LEFT JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         LEFT JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = $1 AND c.is_deleted = false
     LIMIT 1
 `
@@ -74,6 +74,82 @@ func (q *Queries) GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, er
 		&i.IsDeleted,
 	)
 	return i, err
+}
+
+const getClubs = `-- name: GetClubs :many
+SELECT
+    clubs.id,
+    clubs.name,
+    clubs.description,
+    clubs.sport_type_id,
+    sport_types.name::text as sport_type,
+    clubs.teacher_id,
+    users.full_name::text as teacher,
+    clubs.total_places,
+    clubs.place,
+    clubs.education_level_id,
+    education_levels.name::text as education_level,
+    clubs.required_workout_per_week,
+    clubs.created_at,
+    clubs.updated_at
+FROM clubs
+         LEFT JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
+         LEFT JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         LEFT JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+ORDER BY clubs.id
+LIMIT $1
+`
+
+type GetClubsRow struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	SportType              string
+	TeacherID              int64
+	Teacher                string
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	EducationLevel         string
+	RequiredWorkoutPerWeek int32
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
+}
+
+func (q *Queries) GetClubs(ctx context.Context, limit int32) ([]GetClubsRow, error) {
+	rows, err := q.db.Query(ctx, getClubs, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetClubsRow{}
+	for rows.Next() {
+		var i GetClubsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Description,
+			&i.SportTypeID,
+			&i.SportType,
+			&i.TeacherID,
+			&i.Teacher,
+			&i.TotalPlaces,
+			&i.Place,
+			&i.EducationLevelID,
+			&i.EducationLevel,
+			&i.RequiredWorkoutPerWeek,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const sDeleteClub = `-- name: SDeleteClub :exec
