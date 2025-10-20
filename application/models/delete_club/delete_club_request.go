@@ -1,5 +1,6 @@
 package delete_club
 
 type DeleteClubRequest struct {
-	ID int64 `uri:"id" form:"id" binding:"required,min=1"`
+	ClubID int64 `form:"id" binding:"required" validate:"required"`
+	UserID int64
 }

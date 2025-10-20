@@ -8,12 +8,13 @@ import (
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
-	"sport_platform/internal/sqlc/db_queries"
+	"sport_platform/internal/validators"
 
 	"github.com/gin-gonic/gin"
 )
 
-func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
+func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper, validators *validators.CustomValidators) {
+
 	claimsRaw, exists := ctx.Get(middleware.ClaimsKey)
 	if !exists {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
@@ -33,32 +34,26 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
-	if getClubError != nil {
-		fmt.Printf("Error happened while getting club: %s\n", getClubError)
-		ctx.JSON(
-			http.StatusInternalServerError,
-			gin.H{
-				"message": "Something unusual happened",
-			},
-		)
+	request.UserID = userClaims.ID
+
+	if !validators.ClubExists(request.ClubID) {
+		fmt.Printf("db error: Club with ID %d not found\n", request.ClubID)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something unusual happened",
+		})
 		return
 	}
 
-	authErr := checkDelAuth(userClaims, club)
-	if authErr != nil {
-		fmt.Println("User has no rights for the action")
-		ctx.JSON(
-			http.StatusForbidden,
-			gin.H{
-				"message": authErr.Message,
-			})
+	if !validators.ClubOwnerOrAdmin(userClaims.ID, request.ClubID) {
+		ctx.JSON(http.StatusForbidden, gin.H{
+			"message": "You don't have permission to delete this club",
+		})
 		return
 	}
 
-	fmt.Printf("Deleting club with ID: %d\n", request.ID)
+	fmt.Printf("Deleting club with ID: %d\n", request.ClubID)
 
-	deleteError := wrapper.Db.Queries.SDeleteClub(ctx, request.ID)
+	deleteError := wrapper.Db.Queries.SDeleteClub(ctx, request.ClubID)
 	if deleteError != nil {
 		fmt.Printf("Delete error: %v\n", deleteError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
@@ -76,7 +71,7 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 			ID      int64
 		}{
 			Message: "Successfully deleted a club",
-			ID:      request.ID,
+			ID:      request.ClubID,
 		},
 	)
 	if mappingError != nil {
@@ -94,28 +89,4 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		http.StatusOK,
 		response,
 	)
-}
-
-type AuthError struct {
-	Message string
-}
-
-func checkDelAuth(userClaims claims.UserClaims, club db_queries.GetClubByIDRow) *AuthError {
-
-	if userClaims.Role == "Admin" {
-		return nil
-	}
-
-	if userClaims.Role == "Teacher" {
-		if userClaims.ID == club.TeacherID {
-			return nil
-		}
-		return &AuthError{
-			Message: "You can only delete clubs you own",
-		}
-	}
-
-	return &AuthError{
-		Message: "You don't have permissions to delete clubs",
-	}
 }

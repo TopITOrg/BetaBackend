@@ -26,3 +26,14 @@ WHERE c.id = @id AND c.is_deleted = false
 UPDATE clubs
 SET is_deleted = true, updated_at = now()
 WHERE id = @id AND is_deleted = false;
+
+-- name: CheckClubAccess :one
+SELECT
+    CASE
+        WHEN u.role = 'Admin' THEN true
+        WHEN c.teacher_id = $1 AND u.role = 'Teacher' THEN true
+        ELSE false
+        END as has_access
+FROM clubs c
+         LEFT JOIN users u ON u.id = $1
+WHERE c.id = $2 AND c.is_deleted = false AND u.is_deleted = false;

@@ -38,9 +38,9 @@ create unique index if not exists education_levels_name_uk
     on education_levels (name)
     where education_levels.is_deleted = false;
 
-create unique index if not exists group_types_name_uk
-    on group_types (name)
-    where group_types.is_deleted = false;
+create unique index if not exists sport_types_name_uk
+    on sport_types (name)
+    where sport_types.is_deleted = false;
 -- +goose StatementEnd
 
 -- +goose Down

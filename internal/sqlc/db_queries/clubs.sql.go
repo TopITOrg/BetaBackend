@@ -10,6 +10,30 @@ import (
 	"time"
 )
 
+const checkClubAccess = `-- name: CheckClubAccess :one
+SELECT
+    CASE
+        WHEN u.role = 'Admin' THEN true
+        WHEN c.teacher_id = $1 AND u.role = 'Teacher' THEN true
+        ELSE false
+        END as has_access
+FROM clubs c
+         LEFT JOIN users u ON u.id = $1
+WHERE c.id = $2 AND c.is_deleted = false AND u.is_deleted = false
+`
+
+type CheckClubAccessParams struct {
+	TeacherID int64
+	ID        int64
+}
+
+func (q *Queries) CheckClubAccess(ctx context.Context, arg CheckClubAccessParams) (bool, error) {
+	row := q.db.QueryRow(ctx, checkClubAccess, arg.TeacherID, arg.ID)
+	var has_access bool
+	err := row.Scan(&has_access)
+	return has_access, err
+}
+
 const getClubByID = `-- name: GetClubByID :one
 SELECT
     c.id,
