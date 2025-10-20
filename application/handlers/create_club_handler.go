@@ -16,7 +16,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if err := ctx.ShouldBind(&request); err != nil {
 		fmt.Printf("Parsing error: %s", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("can't parse query as error happened"),
+			"message": "Failed to parse request body",
 		})
 		return
 	}
@@ -29,7 +29,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if paramsMappingError != nil {
-		fmt.Println(paramsMappingError)
+		fmt.Printf("error happened while mapping input: %s", paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -39,7 +39,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	club, ClubCreationError := wrapper.Db.Queries.CreateClub(ctx, createParams)
 
 	if ClubCreationError != nil {
-		fmt.Println(ClubCreationError)
+		fmt.Printf("Error happened while creating club: %s", ClubCreationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -54,7 +54,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if responseMappingError != nil {
-		fmt.Println(responseMappingError)
+		fmt.Printf("Error happened while mapping a response: %s", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
