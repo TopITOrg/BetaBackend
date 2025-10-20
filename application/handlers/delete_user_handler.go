@@ -11,7 +11,7 @@ import (
 
 func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request delete_user.DeleteUserRequest
-	if err := ctx.ShouldBind(&request); err != nil {
+	if err := ctx.ShouldBindJSON(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": fmt.Sprintf("%v", err),
 		})
@@ -20,20 +20,18 @@ func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	userID := request.ID
 
-	// Получаем пользователя из базы для проверки пароля
-	currentUser, err := wrapper.Db.Queries.GetUserById(ctx, userID)
-	if err != nil {
-		fmt.Println(err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+	currentUser, GetUserError := wrapper.Db.Queries.GetUserById(ctx, userID)
+	if GetUserError != nil {
+		fmt.Println(GetUserError)
+		ctx.JSON(http.StatusNotFound, gin.H{
 			"message": "Unknown error",
 		})
 		return
 	}
 
-	// Проверяем пароль
-	isValid, err := wrapper.PasswordHandler.VerifyPassword(request.Password, currentUser.Password)
-	if err != nil {
-		fmt.Println(err)
+	isValid, VerifyPasswordError := wrapper.PasswordHandler.VerifyPassword(request.Password, currentUser.Password)
+	if VerifyPasswordError != nil {
+		fmt.Println(VerifyPasswordError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Error verifying password",
 		})
@@ -41,16 +39,15 @@ func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 
 	if !isValid {
-		ctx.JSON(http.StatusBadRequest, gin.H{
+		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"message": "Invalid password",
 		})
 		return
 	}
 
-	// Удаляем пользователя
-	err = wrapper.Db.Queries.DeleteUser(ctx, userID)
-	if err != nil {
-		fmt.Println(err)
+	DeleteUserError := wrapper.Db.Queries.DeleteUser(ctx, userID)
+	if DeleteUserError != nil {
+		fmt.Println(DeleteUserError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
