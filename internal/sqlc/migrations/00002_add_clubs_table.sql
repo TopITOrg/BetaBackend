@@ -61,4 +61,5 @@ create unique index if not exists sport_types_name_uk
 drop table if exists clubs;
 drop table if exists sport_types;
 drop table if exists education_levels;
+drop table if exists reviews;
 -- +goose StatementEnd
