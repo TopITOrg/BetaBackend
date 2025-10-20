@@ -96,9 +96,16 @@ FROM clubs
          LEFT JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
          LEFT JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
          LEFT JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE clubs.is_deleted = false
 ORDER BY clubs.id
 LIMIT $1
+OFFSET $2
 `
+
+type GetClubsParams struct {
+	Limit  int32
+	Offset int32
+}
 
 type GetClubsRow struct {
 	ID                     int64
@@ -117,8 +124,8 @@ type GetClubsRow struct {
 	UpdatedAt              time.Time
 }
 
-func (q *Queries) GetClubs(ctx context.Context, limit int32) ([]GetClubsRow, error) {
-	rows, err := q.db.Query(ctx, getClubs, limit)
+func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error) {
+	rows, err := q.db.Query(ctx, getClubs, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}

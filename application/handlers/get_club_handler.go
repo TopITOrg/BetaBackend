@@ -13,7 +13,7 @@ import (
 func GetClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	var request get_club.GetClubRequest
-	if err := ctx.ShouldBindQuery(&request); err != nil {
+	if err := ctx.ShouldBindUri(&request); err != nil {
 		fmt.Printf("Parsing error: %s", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": fmt.Sprintf("can't parse query as error happened"),
@@ -49,6 +49,50 @@ func GetClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 			},
 		)
 		return
+	}
+
+	ctx.JSON(
+		http.StatusOK,
+		response,
+	)
+}
+
+func GetClubsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
+
+	var request get_club.GetClubsRequest
+	if err := ctx.ShouldBindQuery(&request); err != nil {
+		fmt.Printf("Parsing error: %s", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"message": fmt.Sprintf("can't parse query as error happened"),
+		})
+		return
+	}
+	clubs, getClubsError := wrapper.Db.Queries.GetClubs(ctx, request.Limit)
+	if getClubsError != nil {
+		fmt.Printf("Error happened while getting clubs: %s\n", getClubsError)
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
+		return
+	}
+
+	var response []get_club.GetClubResponse
+	for _, dbClub := range clubs {
+		var club get_club.GetClubResponse
+		responseMappingError := mapper.Mapper{}.Map(&club, dbClub)
+		if responseMappingError != nil {
+			fmt.Printf("Error happened while forming a response: %s\n", responseMappingError)
+			ctx.JSON(
+				http.StatusInternalServerError,
+				gin.H{
+					"message": "Something unusual happened",
+				},
+			)
+		}
+		response = append(response, club)
 	}
 
 	ctx.JSON(

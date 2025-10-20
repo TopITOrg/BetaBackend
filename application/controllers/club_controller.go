@@ -9,10 +9,10 @@ import (
 
 func ClubController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup := engine.Group("/clubs")
-	routerGroup.GET("/:id", func(c *gin.Context) {
+	routerGroup.POST("/get", func(c *gin.Context) {
 		handlers.GetClubHandler(c, wrapper)
 	})
-	routerGroup.GET("/", func(c *gin.Context) {
+	routerGroup.POST("/", func(c *gin.Context) {
 		handlers.GetClubsHandler(c, wrapper)
 	})
 	routerGroup.DELETE("/delete/:id", func(context *gin.Context) {

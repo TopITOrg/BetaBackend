@@ -62,7 +62,6 @@ FROM inserted_club ic
 
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
-
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
 
@@ -86,5 +85,7 @@ FROM clubs
          LEFT JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
          LEFT JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
          LEFT JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE clubs.is_deleted = false
 ORDER BY clubs.id
-    LIMIT $1;
+    LIMIT $1
+OFFSET $2;

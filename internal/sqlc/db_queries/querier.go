@@ -16,7 +16,7 @@ type Querier interface {
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
 	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
 	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
-	GetClubs(ctx context.Context, limit int32) ([]GetClubsRow, error)
+	GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
 	SDeleteClub(ctx context.Context, id int64) error
