@@ -11,4 +11,5 @@ type UpdateUserRequest struct {
 	BirthDate         *time.Time `json:"birth_date"`
 	Password          string     `json:"password" mapper:"exclude"`
 	GroupID           *int64     `json:"group_id"`
+	GroupName         *string    `json:"group_name"`
 }
