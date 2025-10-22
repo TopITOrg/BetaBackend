@@ -57,3 +57,12 @@ SET
     group_id = COALESCE(sqlc.narg('group_id'), group_id)
 WHERE id = @id
 RETURNING *;
+
+-- name: GetGroupName :one
+SELECT
+    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+FROM users
+    LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+    LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
+WHERE users.id = @id
+LIMIT 1;

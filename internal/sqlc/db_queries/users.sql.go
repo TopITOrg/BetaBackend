@@ -58,6 +58,23 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const getGroupName = `-- name: GetGroupName :one
+SELECT
+    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+FROM users
+    LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+    LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
+WHERE users.id = $1
+LIMIT 1
+`
+
+func (q *Queries) GetGroupName(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, getGroupName, id)
+	var group_name string
+	err := row.Scan(&group_name)
+	return group_name, err
+}
+
 const getUserByEmail = `-- name: GetUserByEmail :one
 SELECT
     users.id,

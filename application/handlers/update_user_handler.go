@@ -54,6 +54,14 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
+	updatedGroupName, groupNameErr := wrapper.Db.Queries.GetGroupName(ctx, user.ID)
+	if groupNameErr != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": fmt.Sprintf("Unknown error"),
+		})
+		return
+	}
+
 	var userClaims claims.UserClaims
 
 	claimsMappingError := mapper.Mapper{}.Map(&userClaims, user)
@@ -80,9 +88,11 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		&response,
 		user,
 		struct {
+			GroupName    string
 			AccessToken  string
 			RefreshToken string
 		}{
+			GroupName:    updatedGroupName,
 			AccessToken:  accessToken,
 			RefreshToken: refreshToken,
 		},
