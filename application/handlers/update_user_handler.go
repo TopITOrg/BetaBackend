@@ -90,7 +90,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	responseMappingError := mapper.Mapper{}.Map(&response, user)
 	if responseMappingError != nil {
-		fmt.Println(responseMappingError)
+		fmt.Printf("Response mapping error: %v", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})

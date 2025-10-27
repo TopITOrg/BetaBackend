@@ -58,23 +58,6 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
-const getGroupName = `-- name: GetGroupName :one
-SELECT
-    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
-FROM users
-    LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
-    LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
-WHERE users.id = $1
-LIMIT 1
-`
-
-func (q *Queries) GetGroupName(ctx context.Context, id int64) (string, error) {
-	row := q.db.QueryRow(ctx, getGroupName, id)
-	var group_name string
-	err := row.Scan(&group_name)
-	return group_name, err
-}
-
 const getUserByEmail = `-- name: GetUserByEmail :one
 SELECT
     users.id,
@@ -145,7 +128,7 @@ FROM users
          LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE users.id = $1
-    LIMIT 1
+LIMIT 1
 `
 
 type GetUserByIdRow struct {
@@ -191,24 +174,71 @@ SET
     birth_date = COALESCE($5, birth_date),
     role = COALESCE($6, role),
     password = COALESCE($7, password),
-    group_id = COALESCE($8, group_id)
-WHERE id = $9
-RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
+    group_id = COALESCE($8, group_id),
+    updated_at = NOW()
+WHERE users.id = $9
+RETURNING
+    id,
+    full_name,
+    social_network_link,
+    phone_number,
+    email,
+    birth_date,
+    role,
+    password,
+    group_id,
+    created_at,
+    updated_at,
+    is_deleted,
+    (
+        SELECT COALESCE(
+                       (g.prefix || '-' ||
+                        EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+                        LPAD(g.group_number::text, 2, '0') ||
+                        gt.name ||
+                        '-' ||
+                        SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
+                           )::text,
+                       ''
+               )
+        FROM groups g
+                 LEFT JOIN group_types gt ON g.group_type_id = gt.id
+        WHERE g.id = users.group_id
+          AND g.is_deleted = false
+          AND gt.is_deleted = false
+        LIMIT 1
+    ) as group_name
 `
 
 type UpdateUserParams struct {
-	FullName          *string
-	SocialNetworkLink *string
-	PhoneNumber       *string
-	Email             *string
-	BirthDate         **time.Time
-	Role              *string
-	Password          *[]byte
+	FullName          string
+	SocialNetworkLink string
+	PhoneNumber       string
+	Email             string
+	BirthDate         time.Time
+	Role              string
+	Password          []byte
 	GroupID           *int64
 	ID                int64
 }
 
-func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
+type UpdateUserRow struct {
+	ID                int64
+	FullName          string
+	SocialNetworkLink string
+	PhoneNumber       string
+	Email             string
+	BirthDate         time.Time
+	Role              string
+	Password          []byte
+	GroupID           *int64
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	IsDeleted         bool
+	GroupName         interface{}
+}
+
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (UpdateUserRow, error) {
 	row := q.db.QueryRow(ctx, updateUser,
 		arg.FullName,
 		arg.SocialNetworkLink,
@@ -220,7 +250,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		arg.GroupID,
 		arg.ID,
 	)
-	var i User
+	var i UpdateUserRow
 	err := row.Scan(
 		&i.ID,
 		&i.FullName,
@@ -234,6 +264,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.IsDeleted,
+		&i.GroupName,
 	)
 	return i, err
 }
