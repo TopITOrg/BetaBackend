@@ -67,11 +67,6 @@ create table if not exists attachments
     );
 
 
-create index if not exists attachments_type_id_idx
-    on attachments (type_id)
-    where attachments.is_deleted = false;
-
-
 create table if not exists post_attachments
 (
     post_id       bigint not null,
@@ -82,15 +77,6 @@ create table if not exists post_attachments
     constraint fk_post_attachment_post foreign key (post_id) references posts (id) on delete cascade,
     constraint fk_post_attachment_attachment foreign key (attachment_id) references attachments (id) on delete cascade
     );
-
-
-create index if not exists post_attachments_post_id_idx
-    on post_attachments (post_id);
-
-
-create index if not exists post_attachments_attachment_id_idx
-    on post_attachments (attachment_id);
-
 
 create table if not exists post_tags
 (
@@ -103,22 +89,14 @@ create table if not exists post_tags
     constraint fk_post_tag_tag foreign key (tag_id) references tags (id) on delete cascade
     );
 
-
-create index if not exists post_tags_post_id_idx
-    on post_tags (post_id);
-
-
-create index if not exists post_tags_tag_id_idx
-    on post_tags (tag_id);
-
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
-drop table if exists post_tags;
-drop table if exists post_attachments;
-drop table if exists posts;
-drop table if exists attachments;
-drop table if exists tags;
-drop table if exists attachment_types;
+drop table post_tags;
+drop table post_attachments;
+drop table posts;
+drop table attachments;
+drop table tags;
+drop table attachment_types;
 -- +goose StatementEnd
