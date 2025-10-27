@@ -55,22 +55,6 @@ create table if not exists events
     constraint events_dates_check check (end_date > start_date)
 );
 
-create index if not exists events_start_date_idx
-    on events (start_date)
-    where events.is_deleted = false;
-
-create index if not exists events_sport_type_id_idx
-    on events (sport_type_id)
-    where events.is_deleted = false;
-
-create index if not exists events_type_id_idx
-    on events (type_id)
-    where events.is_deleted = false;
-
-create index if not exists events_creator_id_idx
-    on events (creator_id)
-    where events.is_deleted = false;
-
 create table if not exists event_join_requests
 (
     event_id   bigint       not null,
@@ -86,14 +70,6 @@ create table if not exists event_join_requests
     constraint fk_event_join_request_user foreign key (user_id) references users (id) on delete cascade
 );
 
-create index if not exists event_join_requests_user_id_idx
-    on event_join_requests (user_id)
-    where event_join_requests.is_deleted = false;
-
-create index if not exists event_join_requests_status_idx
-    on event_join_requests (status)
-    where event_join_requests.is_deleted = false;
-
 create table if not exists achievements
 (
     user_id    bigint    not null,
@@ -103,29 +79,16 @@ create table if not exists achievements
     updated_at timestamp not null default now(),
     is_deleted bool      not null default false,
 
-    primary key (event_id, user_id, place),
-
-    constraint fk_achievement_user foreign key (user_id) references users (id) on delete cascade,
-    constraint fk_achievement_event foreign key (event_id) references events (id) on delete cascade,
-    constraint achievements_place_positive check (place > 0)
+    primary key (event_id, user_id, place)
 );
-
-create index if not exists achievements_user_id_idx
-    on achievements (user_id)
-    where achievements.is_deleted = false;
-
-create index if not exists achievements_place_idx
-    on achievements (place)
-    where achievements.is_deleted = false;
 
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
--- удаление таблиц в правильном порядке (сначала зависимые, потом основные)
-drop table if exists achievements;
-drop table if exists event_join_requests;
-drop table if exists events;
-drop table if exists sport_types;
-drop table if exists event_types;
+drop table achievements;
+drop table event_join_requests;
+drop table events;
+drop table sport_types;
+drop table event_types;
 -- +goose StatementEnd
