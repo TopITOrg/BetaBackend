@@ -45,15 +45,10 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	currentUserClaims, ok := userClaimsInterface.(claims.UserClaims)
-	if !ok {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Invalid user claims",
-		})
-		return
-	}
+	currentUserClaims := userClaimsInterface.(claims.UserClaims)
 
 	if err := CheckUpdateAuth(currentUserClaims, request.ID); err != nil {
+		fmt.Printf("Erorr: %v", err)
 		ctx.JSON(http.StatusForbidden, gin.H{
 			"message": err.Error(),
 		})
@@ -75,7 +70,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if paramsMappingError != nil {
-		fmt.Println(paramsMappingError)
+		fmt.Printf("Mapping error: %v", paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -84,85 +79,22 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	user, UpdateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
 	if UpdateUserErr != nil {
-		fmt.Println(UpdateUserErr)
+		fmt.Printf("Cant't update user: %v", UpdateUserErr)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
 		return
-	}
-
-	updatedGroupName, groupNameErr := wrapper.Db.Queries.GetGroupName(ctx, user.ID)
-	if groupNameErr != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return
-	}
-
-	var accessToken, refreshToken string
-	var tokenGenerationError error
-
-	if currentUserClaims.ID == request.ID {
-		var updatedUserClaims claims.UserClaims
-		claimsMappingError := mapper.Mapper{}.Map(&updatedUserClaims, user)
-		if claimsMappingError != nil {
-			fmt.Println(claimsMappingError)
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "Unknown error",
-			})
-			return
-		}
-
-		accessToken, refreshToken, tokenGenerationError = wrapper.JwtHandler.GenerateJwtPair(updatedUserClaims, fmt.Sprintf("%d", user.ID))
-		if tokenGenerationError != nil {
-			fmt.Println(tokenGenerationError) // Исправлено: было claimsMappingError
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "Unknown error",
-			})
-			return
-		}
 	}
 
 	var response update_user.UpdateUserResponse
 
-	if currentUserClaims.ID == request.ID {
-		responseMappingError := mapper.Mapper{}.Map(
-			&response,
-			user,
-			struct {
-				GroupName    string
-				AccessToken  string
-				RefreshToken string
-			}{
-				GroupName:    updatedGroupName,
-				AccessToken:  accessToken,
-				RefreshToken: refreshToken,
-			},
-		)
-		if responseMappingError != nil {
-			fmt.Println(responseMappingError)
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "Unknown error",
-			})
-			return
-		}
-	} else {
-		responseMappingError := mapper.Mapper{}.Map(
-			&response,
-			user,
-			struct {
-				GroupName string
-			}{
-				GroupName: updatedGroupName,
-			},
-		)
-		if responseMappingError != nil {
-			fmt.Println(responseMappingError)
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "Unknown error",
-			})
-			return
-		}
+	responseMappingError := mapper.Mapper{}.Map(&response, user)
+	if responseMappingError != nil {
+		fmt.Println(responseMappingError)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+		return
 	}
 
 	ctx.JSON(http.StatusOK, response)
