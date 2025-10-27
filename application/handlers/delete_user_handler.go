@@ -6,17 +6,18 @@ import (
 	"net/http"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/delete_user"
+	"sport_platform/application/models/shared"
 	"sport_platform/internal/service_wrapper"
 
 	"github.com/gin-gonic/gin"
 )
 
 func CheckDeleteAuth(userClaims claims.UserClaims, targetUserID int64) error {
-	if userClaims.Role == "Admin" {
+	if userClaims.Role == string(shared.Admin) {
 		return nil
 	}
 
-	if userClaims.Role == "User" {
+	if userClaims.Role == shared.Student || userClaims.Role == shared.Teacher {
 		if userClaims.ID == targetUserID {
 			return nil
 		}
