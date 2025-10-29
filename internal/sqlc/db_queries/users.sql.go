@@ -13,8 +13,7 @@ import (
 const createUser = `-- name: CreateUser :one
 INSERT INTO users
 (full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)
-VALUES
-($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
 `
 
@@ -59,21 +58,23 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT
-    users.id,
-    users.full_name,
-    users.social_network_link,
-    users.phone_number,
-    users.email,
-    users.birth_date,
-    users.role,
-    users.password,
-    users.created_at,
-    users.updated_at,
-    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+SELECT users.id,
+       users.full_name,
+       users.social_network_link,
+       users.phone_number,
+       users.email,
+       users.birth_date,
+       users.role,
+       users.password,
+       users.created_at,
+       users.updated_at,
+       (groups.prefix || '-' ||
+        extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+        lpad(groups.group_number::text, 2, '0') || group_types.name || '-' ||
+        substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
 FROM users
-LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
-LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
+         LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE users.email = $1
 LIMIT 1
 `
@@ -112,18 +113,20 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 }
 
 const getUserById = `-- name: GetUserById :one
-SELECT
-    users.id,
-    users.full_name,
-    users.social_network_link,
-    users.phone_number,
-    users.email,
-    users.birth_date,
-    users.role,
-    users.password,
-    users.created_at,
-    users.updated_at,
-    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+SELECT users.id,
+       users.full_name,
+       users.social_network_link,
+       users.phone_number,
+       users.email,
+       users.birth_date,
+       users.role,
+       users.password,
+       users.created_at,
+       users.updated_at,
+       (groups.prefix || '-' ||
+        extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+        lpad(groups.group_number::text, 2, '0') || group_types.name || '-' ||
+        substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
 FROM users
          LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
@@ -166,16 +169,15 @@ func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, er
 
 const updateUser = `-- name: UpdateUser :one
 UPDATE users
-SET
-    full_name = COALESCE($1, full_name),
+SET full_name           = COALESCE($1, full_name),
     social_network_link = COALESCE($2, social_network_link),
-    phone_number = COALESCE($3, phone_number),
-    email = COALESCE($4, email),
-    birth_date = COALESCE($5, birth_date),
-    role = COALESCE($6, role),
-    password = COALESCE($7, password),
-    group_id = COALESCE($8, group_id),
-    updated_at = NOW()
+    phone_number        = COALESCE($3, phone_number),
+    email               = COALESCE($4, email),
+    birth_date          = COALESCE($5, birth_date),
+    role                = COALESCE($6, role),
+    password            = COALESCE($7, password),
+    group_id            = COALESCE($8, group_id),
+    updated_at          = NOW()
 WHERE users.id = $9
 RETURNING
     id,
@@ -190,34 +192,33 @@ RETURNING
     created_at,
     updated_at,
     is_deleted,
-    (
-        SELECT COALESCE(
-                       (g.prefix || '-' ||
-                        EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
-                        LPAD(g.group_number::text, 2, '0') ||
-                        gt.name ||
-                        '-' ||
-                        SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
-                           )::text,
-                       ''
-               )
-        FROM groups g
-                 LEFT JOIN group_types gt ON g.group_type_id = gt.id
-        WHERE g.id = users.group_id
-          AND g.is_deleted = false
-          AND gt.is_deleted = false
-        LIMIT 1
-    ) as group_name
+    (SELECT COALESCE(
+                    (g.prefix || '-' ||
+                     EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+                     LPAD(g.group_number::text, 2, '0') ||
+                     gt.name ||
+                     '-' ||
+                     SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
+                        )::text,
+                    ''
+            )
+     FROM groups g
+              LEFT JOIN group_types gt ON g.group_type_id = gt.id
+     WHERE g.id = users.group_id
+       AND g.is_deleted = false
+       AND gt.is_deleted = false
+     LIMIT 1)
+        as group_name
 `
 
 type UpdateUserParams struct {
-	FullName          string
-	SocialNetworkLink string
-	PhoneNumber       string
-	Email             string
-	BirthDate         time.Time
-	Role              string
-	Password          []byte
+	FullName          *string
+	SocialNetworkLink *string
+	PhoneNumber       *string
+	Email             *string
+	BirthDate         *time.Time
+	Role              *string
+	Password          *[]byte
 	GroupID           *int64
 	ID                int64
 }
