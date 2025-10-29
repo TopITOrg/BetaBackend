@@ -3,10 +3,10 @@
 
 create table workouts 
 (
-    id              bigint generated always as identity primary key,
+    id              bigserial,
     club_id         bigint not null, 
-    start_date      timestamptz not null,
-    end_date        timestamptz not null,
+    start_date      timestamp,
+    end_date        timestamp,
     cancelled       bool not null default false,
 
     created_at      timestamp,
@@ -22,7 +22,7 @@ create table workouts
 
 create table workout_attendees
 (
-    id              bigint generated always as identity primary key,
+    id              bigserial,
     workout_id      bigint not null,
     request_id      bigint not null,
     visited bool    not null default false,
@@ -61,8 +61,8 @@ create table workout_metrics
 -- +goose Down
 -- +goose StatementBegin
 drop table workout_metrics;
-drop table if exists workout_attendees;
-drop table if exists workouts;
+drop table workout_attendees;
+drop table workouts;
 -- +goose StatementEnd
 
 
