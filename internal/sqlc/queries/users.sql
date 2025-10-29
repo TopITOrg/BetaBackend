@@ -66,11 +66,11 @@ FROM inserted_user iu
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 LIMIT 1;
 
--- name: CheckExistByEmail :one
+-- name: CheckUExistByEmail :one
 SELECT COUNT(*) FROM users WHERE email = @email;
 
--- name: CheckExistBySNLink :one
+-- name: CheckUExistBySNLink :one
 SELECT COUNT(*) FROM users WHERE social_network_link = @social_network_link;
 
--- name: CheckExistByPhoneNum :one
+-- name: CheckUExistByPhoneNum :one
 SELECT COUNT(*) FROM users WHERE phone_number = @phone_number;

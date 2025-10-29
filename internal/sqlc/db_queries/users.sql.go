@@ -10,34 +10,34 @@ import (
 	"time"
 )
 
-const checkExistByEmail = `-- name: CheckExistByEmail :one
+const checkUExistByEmail = `-- name: CheckUExistByEmail :one
 SELECT COUNT(*) FROM users WHERE email = $1
 `
 
-func (q *Queries) CheckExistByEmail(ctx context.Context, email string) (int64, error) {
-	row := q.db.QueryRow(ctx, checkExistByEmail, email)
+func (q *Queries) CheckUExistByEmail(ctx context.Context, email string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistByEmail, email)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
 }
 
-const checkExistByPhoneNum = `-- name: CheckExistByPhoneNum :one
+const checkUExistByPhoneNum = `-- name: CheckUExistByPhoneNum :one
 SELECT COUNT(*) FROM users WHERE phone_number = $1
 `
 
-func (q *Queries) CheckExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error) {
-	row := q.db.QueryRow(ctx, checkExistByPhoneNum, phoneNumber)
+func (q *Queries) CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistByPhoneNum, phoneNumber)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
 }
 
-const checkExistBySNLink = `-- name: CheckExistBySNLink :one
+const checkUExistBySNLink = `-- name: CheckUExistBySNLink :one
 SELECT COUNT(*) FROM users WHERE social_network_link = $1
 `
 
-func (q *Queries) CheckExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error) {
-	row := q.db.QueryRow(ctx, checkExistBySNLink, socialNetworkLink)
+func (q *Queries) CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistBySNLink, socialNetworkLink)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
