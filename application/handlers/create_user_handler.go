@@ -61,7 +61,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	pnExists, pnExistenceError := wrapper.Db.Queries.CheckExistByPhoneNum(ctx, request.PhoneNumber)
 	if pnExistenceError != nil {
-		fmt.Printf("error happened while checking phone number uniqueness: %s", pnExists)
+		fmt.Printf("error happened while checking phone number uniqueness: %s", pnExistenceError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
