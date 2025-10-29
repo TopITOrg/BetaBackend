@@ -33,6 +33,7 @@ create table clubs (
     constraint fk_club_edu_level foreign key (education_level_id) references education_levels (id) on delete restrict
     );
 
+
 create table reviews (
     id         bigserial   primary key,
     rating     int         not null,
@@ -46,6 +47,10 @@ create table reviews (
     constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict,
     constraint uk_review_creator_club unique (creator_id, club_id) where is_deleted = false
     );
+
+create unique index clubs_name_uk
+    on clubs (name)
+    where clubs.is_deleted = false;
 
 create unique index education_levels_name_uk
     on education_levels (name)
