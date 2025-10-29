@@ -2,9 +2,9 @@
 -- +goose StatementBegin
 
 
-create table if not exists event_types
+create table event_types
 (
-    id         bigint generated always as identity primary key,
+    id         bigserial,
     name       varchar(255) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -12,14 +12,14 @@ create table if not exists event_types
 );
 
 
-create unique index if not exists event_types_name_uk
+create unique index event_types_name_uk
     on event_types (name)
     where event_types.is_deleted = false;
 
 
-create table if not exists sport_types
+create table sport_types
 (
-    id         bigint generated always as identity primary key,
+    id         bigserial,
     name       varchar(255) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -27,14 +27,14 @@ create table if not exists sport_types
 );
 
 
-create unique index if not exists sport_types_name_uk
+create unique index sport_types_name_uk
     on sport_types (name)
     where sport_types.is_deleted = false;
 
 
-create table if not exists events
+create table events
 (
-    id               bigint generated always as identity primary key,
+    id               bigserial,
     name             varchar(255) not null,
     description      text         not null,
     start_date       timestamp    not null,
@@ -47,15 +47,10 @@ create table if not exists events
     place            text         not null,
     created_at       timestamp    not null default now(),
     updated_at       timestamp    not null default now(),
-    is_deleted       bool         not null default false,
-
-    constraint fk_event_sport_type foreign key (sport_type_id) references sport_types (id) on delete restrict,
-    constraint fk_event_creator foreign key (creator_id) references users (id) on delete restrict,
-    constraint fk_event_type foreign key (type_id) references event_types (id) on delete restrict,
-    constraint events_dates_check check (end_date > start_date)
+    is_deleted       bool         not null default false
 );
 
-create table if not exists event_join_requests
+create table event_join_requests
 (
     event_id   bigint       not null,
     user_id    bigint       not null,
@@ -64,13 +59,10 @@ create table if not exists event_join_requests
     updated_at timestamp    not null default now(),
     is_deleted bool         not null default false,
 
-    primary key (event_id, user_id),
-
-    constraint fk_event_join_request_event foreign key (event_id) references events (id) on delete cascade,
-    constraint fk_event_join_request_user foreign key (user_id) references users (id) on delete cascade
+    primary key (event_id, user_id)
 );
 
-create table if not exists achievements
+create table achievements
 (
     user_id    bigint    not null,
     event_id   bigint    not null,
