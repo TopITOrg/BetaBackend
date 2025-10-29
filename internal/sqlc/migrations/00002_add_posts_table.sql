@@ -3,7 +3,7 @@
 
 create table attachment_types
 (
-    id         bigserial,
+    id         bigserial primary key ,
     name       varchar(128) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -17,7 +17,7 @@ create unique index attachment_types_name_uk
 
 create table tags
 (
-    id         bigserial,
+    id         bigserial primary key ,
     name       varchar(255) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -32,7 +32,7 @@ create unique index tags_name_uk
 
 create table posts
 (
-    id         bigserial,
+    id         bigserial primary key ,
     title      varchar(255) not null,
     content    text         not null,
     creator_id bigint       not null,
@@ -43,7 +43,7 @@ create table posts
 
 create table attachments
 (
-    id         bigserial,
+    id         bigserial primary key ,
     filename   varchar(255) not null,
     type_id    bigint       not null,
     created_at timestamp    not null default now(),
