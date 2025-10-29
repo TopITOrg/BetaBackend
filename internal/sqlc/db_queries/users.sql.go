@@ -10,6 +10,39 @@ import (
 	"time"
 )
 
+const checkExistByEmail = `-- name: CheckExistByEmail :one
+SELECT COUNT(*) FROM users WHERE email = $1
+`
+
+func (q *Queries) CheckExistByEmail(ctx context.Context, email string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistByEmail, email)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkExistByPhoneNum = `-- name: CheckExistByPhoneNum :one
+SELECT COUNT(*) FROM users WHERE phone_number = $1
+`
+
+func (q *Queries) CheckExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistByPhoneNum, phoneNumber)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkExistBySNLink = `-- name: CheckExistBySNLink :one
+SELECT COUNT(*) FROM users WHERE social_network_link = $1
+`
+
+func (q *Queries) CheckExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistBySNLink, socialNetworkLink)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createUser = `-- name: CreateUser :one
 WITH inserted_user AS (
     INSERT INTO users(
@@ -34,7 +67,7 @@ SELECT
     iu.created_at,
     iu.updated_at,
     iu.group_id,
-    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text) as group_name
 FROM inserted_user iu
          LEFT JOIN groups on iu.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
@@ -64,7 +97,7 @@ type CreateUserRow struct {
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	GroupID           *int64
-	GroupName         string
+	GroupName         interface{}
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {

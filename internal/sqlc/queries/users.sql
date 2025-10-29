@@ -60,8 +60,17 @@ SELECT
     iu.created_at,
     iu.updated_at,
     iu.group_id,
-    (groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2))::text) as group_name
 FROM inserted_user iu
          LEFT JOIN groups on iu.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 LIMIT 1;
+
+-- name: CheckExistByEmail :one
+SELECT COUNT(*) FROM users WHERE email = @email;
+
+-- name: CheckExistBySNLink :one
+SELECT COUNT(*) FROM users WHERE social_network_link = @social_network_link;
+
+-- name: CheckExistByPhoneNum :one
+SELECT COUNT(*) FROM users WHERE phone_number = @phone_number;
