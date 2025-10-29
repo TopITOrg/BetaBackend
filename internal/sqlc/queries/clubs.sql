@@ -31,3 +31,6 @@ FROM inserted_club ic
          LEFT JOIN sport_types on ic.sport_type_id = sport_types.id and sport_types.is_deleted = false
          LEFT JOIN education_levels on ic.education_level_id = education_levels.id and education_levels.is_deleted = false
 LIMIT 1;
+
+-- name: CheckExistsClName :one
+SELECT COUNT(*) FROM clubs WHERE name = @name;

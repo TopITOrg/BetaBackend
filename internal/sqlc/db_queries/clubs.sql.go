@@ -10,6 +10,17 @@ import (
 	"time"
 )
 
+const checkExistsClName = `-- name: CheckExistsClName :one
+SELECT COUNT(*) FROM clubs WHERE name = $1
+`
+
+func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistsClName, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createClub = `-- name: CreateClub :one
 WITH inserted_club AS (
     INSERT INTO clubs (

@@ -14,7 +14,7 @@ import (
 func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request create_club.CreateClubRequest
 	if err := ctx.ShouldBind(&request); err != nil {
-		fmt.Printf("Parsing error: %s", err)
+		fmt.Printf("Parsing error: %s\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "Failed to parse request body",
 		})
@@ -29,9 +29,24 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if paramsMappingError != nil {
-		fmt.Printf("error happened while mapping input: %s", paramsMappingError)
+		fmt.Printf("error happened while mapping input: %s\n", paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
+		})
+		return
+	}
+
+	nameExists, nameExistenceError := wrapper.Db.Queries.CheckExistsClName(ctx, request.Name)
+	if nameExistenceError != nil {
+		fmt.Printf("error happened while checking club name uniqueness: %s\n", nameExistenceError)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+		return
+	}
+	if nameExists != 0 {
+		ctx.JSON(http.StatusConflict, gin.H{
+			"message": "Club with this name already exists",
 		})
 		return
 	}
@@ -39,7 +54,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	club, ClubCreationError := wrapper.Db.Queries.CreateClub(ctx, createParams)
 
 	if ClubCreationError != nil {
-		fmt.Printf("Error happened while creating club: %s", ClubCreationError)
+		fmt.Printf("Error happened while creating club: %s\n", ClubCreationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -54,7 +69,7 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if responseMappingError != nil {
-		fmt.Printf("Error happened while mapping a response: %s", responseMappingError)
+		fmt.Printf("Error happened while mapping a response: %s\n", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
