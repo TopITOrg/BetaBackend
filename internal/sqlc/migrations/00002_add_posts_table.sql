@@ -41,17 +41,6 @@ create table posts
     is_deleted bool         not null default false
 );
 
-
-create index posts_creator_id_idx
-    on posts (creator_id)
-    where posts.is_deleted = false;
-
-
-create index posts_created_at_idx
-    on posts (created_at)
-    where posts.is_deleted = false;
-
-
 create table attachments
 (
     id         bigserial,
