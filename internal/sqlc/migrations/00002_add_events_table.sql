@@ -4,7 +4,7 @@
 
 create table event_types
 (
-    id         bigserial,
+    id         bigserial primary key ,
     name       varchar(255) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -19,7 +19,7 @@ create unique index event_types_name_uk
 
 create table sport_types
 (
-    id         bigserial,
+    id         bigserial primary key ,
     name       varchar(255) not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
@@ -34,7 +34,7 @@ create unique index sport_types_name_uk
 
 create table events
 (
-    id               bigserial,
+    id               bigserial primary key ,
     name             varchar(255) not null,
     description      text         not null,
     start_date       timestamp    not null,
