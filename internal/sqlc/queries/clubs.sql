@@ -15,10 +15,9 @@ SELECT
     c.created_at,
     c.updated_at,
     c.is_deleted
-FROM clubs c
-         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
-         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+    JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+    JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+    JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
 
@@ -65,6 +64,7 @@ SELECT COUNT(*) FROM clubs WHERE name = @name;
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
 
+
 -- name: GetClubs :many
 SELECT
     clubs.id,
@@ -82,10 +82,13 @@ SELECT
     clubs.created_at,
     clubs.updated_at
 FROM clubs
-         LEFT JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
-         LEFT JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         LEFT JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
-WHERE clubs.is_deleted = false
+         JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE clubs.is_deleted = false AND
+    (clubs.name LIKE '%' || @name || '%' OR @name IS NULL) AND
+    (clubs.place LIKE '%' || @place || '%' OR @place IS NULL) AND
+    (sport_types.name LIKE '%' || @sport_type || '%' or @sport_type IS NULL)
 ORDER BY clubs.id
-    LIMIT $1
-OFFSET $2;
+    LIMIT sqlc.narg('limit')
+OFFSET sqlc.narg('offset')

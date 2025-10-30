@@ -6,6 +6,7 @@ import (
 	"sport_platform/application/models/get_club"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
+	"sport_platform/internal/sqlc/db_queries"
 
 	"github.com/gin-gonic/gin"
 )
@@ -13,30 +14,28 @@ import (
 func GetClubsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	var request get_club.GetClubsRequest
-	if err := ctx.ShouldBindJSON(&request); err != nil {
+	if err := ctx.ShouldBind(&request); err != nil {
 		fmt.Printf("Parsing error: %s", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": fmt.Sprintf("can't parse query as error happened"),
 		})
 		return
 	}
-
-	limit := int32(100000)
-	if request.Limit != nil && *request.Limit > 0 {
-		limit = *request.Limit
-		if limit > 1000 {
-			limit = 1000
-		}
+	fmt.Printf("GetClubs request received: %#v\n", request)
+	var dbRequest db_queries.GetClubsParams
+	requestMappingError := mapper.Mapper{}.Map(&dbRequest, request)
+	if requestMappingError != nil {
+		fmt.Printf("Error happened while forming an SQL request: %s\n", requestMappingError)
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
+		return
 	}
-
-	offset := request.Skip * limit
-
-	clubs, getClubsError := wrapper.Db.Queries.GetClubs(ctx, struct {
-		Limit  int32
-		Offset int32
-	}{
-		Limit:  limit,
-		Offset: offset})
+	clubs, getClubsError := wrapper.Db.Queries.GetClubs(ctx, dbRequest)
+	fmt.Println(clubs)
 	if getClubsError != nil {
 		fmt.Printf("Error happened while getting clubs: %s\n", getClubsError)
 		ctx.JSON(

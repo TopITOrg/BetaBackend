@@ -1,10 +1,13 @@
 package get_club
 
 type GetClubRequest struct {
-	ID int64 `uri:"id" binding:"required"`
+	ID int64 `json:"id" binding:"required"`
 }
 
 type GetClubsRequest struct {
-	Limit *int32 `json:"limit"`
-	Skip  int32  `json:"skip,default=0"`
+	Limit     *int32  `json:"limit"`
+	Offset    *int32  `json:"offset"`
+	Name      *string `json:"name"`
+	Place     *string `json:"place"`
+	SportType *string `json:"sport_type"`
 }

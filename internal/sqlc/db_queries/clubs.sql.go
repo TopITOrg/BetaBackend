@@ -28,9 +28,9 @@ SELECT
     c.updated_at,
     c.is_deleted
 FROM clubs c
-         LEFT JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
-         LEFT JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         LEFT JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = $1 AND c.is_deleted = false
     LIMIT 1
 `
@@ -93,18 +93,24 @@ SELECT
     clubs.created_at,
     clubs.updated_at
 FROM clubs
-         LEFT JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
-         LEFT JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         LEFT JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
-WHERE clubs.is_deleted = false
+         JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE clubs.is_deleted = false AND
+    (clubs.name LIKE '%' || $1 || '%' OR $1 IS NULL) AND
+    (clubs.place LIKE '%' || $2 || '%' OR $2 IS NULL) AND
+    (sport_types.name LIKE '%' || $3 || '%' or $3 IS NULL)
 ORDER BY clubs.id
-LIMIT $1
-OFFSET $2
+LIMIT $5
+OFFSET $4
 `
 
 type GetClubsParams struct {
-	Limit  int32
-	Offset int32
+	Name      *string
+	Place     *string
+	SportType *string
+	Offset    *int32
+	Limit     *int32
 }
 
 type GetClubsRow struct {
@@ -125,7 +131,13 @@ type GetClubsRow struct {
 }
 
 func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error) {
-	rows, err := q.db.Query(ctx, getClubs, arg.Limit, arg.Offset)
+	rows, err := q.db.Query(ctx, getClubs,
+		arg.Name,
+		arg.Place,
+		arg.SportType,
+		arg.Offset,
+		arg.Limit,
+	)
 	if err != nil {
 		return nil, err
 	}

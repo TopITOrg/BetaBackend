@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/get_club"
@@ -13,16 +15,25 @@ import (
 func GetClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	var request get_club.GetClubRequest
-	if err := ctx.ShouldBindUri(&request); err != nil {
+	if err := ctx.ShouldBindJSON(&request); err != nil {
 		fmt.Printf("Parsing error: %s", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": fmt.Sprintf("can't parse query as error happened"),
 		})
 		return
 	}
-
 	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
 	if getClubError != nil {
+		if errors.Is(getClubError, sql.ErrNoRows) {
+			ctx.JSON(
+				http.StatusNotFound,
+				gin.H{
+					"message": "Club not found",
+				},
+			)
+			return
+		}
+
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
 		ctx.JSON(
 			http.StatusInternalServerError,
