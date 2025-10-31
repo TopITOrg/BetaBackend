@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/create_club"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -36,18 +37,8 @@ func CreateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	nameExists, nameExistenceError := wrapper.Db.Queries.CheckExistsClName(ctx, request.Name)
-	if nameExistenceError != nil {
-		fmt.Printf("error happened while checking club name uniqueness: %s\n", nameExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return
-	}
-	if nameExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "Club with this name already exists",
-		})
+	val := validation.ValidateClub(ctx, wrapper, request)
+	if !val {
 		return
 	}
 
