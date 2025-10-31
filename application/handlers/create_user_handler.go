@@ -6,6 +6,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/create_user"
 	"sport_platform/application/models/shared"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -44,48 +45,8 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, request.Email)
-	if emailExistenceError != nil {
-		fmt.Printf("error happened while checking email uniqueness: %s\n", emailExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return
-	}
-	if emailExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this email already exists",
-		})
-		return
-	}
-
-	pnExists, pnExistenceError := wrapper.Db.Queries.CheckUExistByPhoneNum(ctx, request.PhoneNumber)
-	if pnExistenceError != nil {
-		fmt.Printf("error happened while checking phone number uniqueness: %s\n", pnExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return
-	}
-	if pnExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this phone number already exists",
-		})
-		return
-	}
-
-	snlExists, snlExistenceError := wrapper.Db.Queries.CheckUExistBySNLink(ctx, request.SocialNetworkLink)
-	if snlExistenceError != nil {
-		fmt.Printf("error happened while checking snl uniqueness: %s\n", snlExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return
-	}
-	if snlExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this social network link already exists",
-		})
+	val := validation.ValidateUsers(ctx, wrapper, request)
+	if !val {
 		return
 	}
 
