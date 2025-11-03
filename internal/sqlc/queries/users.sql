@@ -42,3 +42,4 @@ INSERT INTO users
 VALUES
 (@full_name, @social_network_link, @phone_number, @email, @birth_date, @role, @password, @group_id)
 RETURNING *;
+

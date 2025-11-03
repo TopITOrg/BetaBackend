@@ -8,6 +8,8 @@ package db_queries
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createUser = `-- name: CreateUser :one
@@ -26,7 +28,7 @@ type CreateUserParams struct {
 	BirthDate         time.Time
 	Role              string
 	Password          []byte
-	GroupID           *int64
+	GroupID           pgtype.Int8
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {

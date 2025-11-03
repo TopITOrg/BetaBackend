@@ -44,8 +44,7 @@ create table reviews (
     updated_at timestamp   not null default now(),
     is_deleted boolean     not null default false,
     constraint fk_review_creator foreign key (creator_id) references users (id) on delete restrict,
-    constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict,
-    constraint uk_review_creator_club unique (creator_id, club_id) where is_deleted = false
+    constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict
     );
 
 create unique index clubs_name_uk
@@ -59,6 +58,9 @@ create unique index education_levels_name_uk
 create unique index sport_types_name_uk
     on sport_types (name)
     where sport_types.is_deleted = false;
+create unique index reviews_creator_club_uk
+    on reviews (creator_id, club_id)
+    where (is_deleted = false);
 -- +goose StatementEnd
 
 -- +goose Down
