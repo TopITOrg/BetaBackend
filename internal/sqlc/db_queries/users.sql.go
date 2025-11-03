@@ -29,7 +29,7 @@ type CreateUserParams struct {
 	GroupID           *int64
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
+func (q *Queries) CreateUser(ctx context.Context, arg *CreateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.FullName,
 		arg.SocialNetworkLink,
