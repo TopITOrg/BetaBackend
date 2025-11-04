@@ -9,15 +9,13 @@ import (
 )
 
 type Querier interface {
+	CheckClubMembership(ctx context.Context, arg CheckClubMembershipParams) (bool, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
-	CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error)
-	// Создание записи посещения
-	CreateWorkoutAttendee(ctx context.Context, arg CreateWorkoutAttendeeParams) (WorkoutAttendee, error)
-	// Проверка существующей записи
-	GetAttendeeByWorkoutAndRequest(ctx context.Context, arg GetAttendeeByWorkoutAndRequestParams) (WorkoutAttendee, error)
+	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
-	ListApprovedClubJoinRequests(ctx context.Context, clubID int64) ([]ClubJoinRequest, error)
+	GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error)
+	GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

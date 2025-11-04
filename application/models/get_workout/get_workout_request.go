@@ -5,7 +5,7 @@ type GetWorkoutByIDRequest struct {
 }
 
 type GetWorkoutsByClubRequest struct {
-	ID     int64  `uri:"id" binding:"required"`
-	Offset *int32 `form:"offset,omitempty"`
-	Limit  *int32 `form:"limit,omitempty"`
+	ClubID int64  `json:"club_id"`
+	Offset *int32 `json:"offset,omitempty"`
+	Limit  *int32 `json:"limit,omitempty"`
 }

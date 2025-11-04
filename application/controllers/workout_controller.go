@@ -13,6 +13,6 @@ func WorkoutController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 		handlers.GetWorkoutByIDHandler(context, wrapper)
 	})
 	routerGroup.GET("/getByClub", func(c *gin.Context) {
-		handlers.GetWorkoutsByClub(c, wrapper)
+		handlers.GetWorkoutsByClubHandler(c, wrapper)
 	})
 }
