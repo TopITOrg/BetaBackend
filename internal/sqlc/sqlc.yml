@@ -9,34 +9,20 @@ sql:
         out: "db_queries"
         sql_package: "pgx/v5"
         emit_pointers_for_null_types: true
-        emit_interface: true
-        emit_empty_slices: true
-        emit_params_struct_pointers: true
         overrides:
-          - db_type: "timestamptz"
-            go_type:
-              type: "time.Time"
-          - db_type: "timestamptz"
-            nullable: true
-            go_type:
-              type: "*time.Time"
-          - db_type: "timestamp"
-            go_type:
-              type: "time.Time"
-          - db_type: "timestamp"
-            nullable: true
-            go_type:
-              type: "*time.Time"
-          - db_type: "bytea"
-            go_type:
-              type: "[]byte"
-          - db_type: "bytea"
-            nullable: true
-            go_type:
-              type: "*[]byte"
+          - column: "*.created_at"
+            go_type: "time.Time"
+          - column: "*.updated_at"
+            go_type: "time.Time"
           - column: "workouts.start_date"
             go_type:
-              type: "*time.Time"
+              import: "time"
+              type: "Time"
+              pointer: true
           - column: "workouts.end_date"
             go_type:
-              type: "*time.Time"
+              import: "time"
+              type: "Time"
+              pointer: true
+          - column: "*.birth_date"
+            go_type: "time.Time"
