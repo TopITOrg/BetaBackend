@@ -6,8 +6,6 @@ package db_queries
 
 import (
 	"time"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Achievement struct {
@@ -41,7 +39,7 @@ type Club struct {
 	Description            string
 	SportTypeID            int64
 	TeacherID              int64
-	TotalPlaces            pgtype.Int4
+	TotalPlaces            *int32
 	Place                  string
 	EducationLevelID       int64
 	RequiredWorkoutPerWeek int32
@@ -73,11 +71,11 @@ type Event struct {
 	Description    string
 	StartDate      time.Time
 	EndDate        time.Time
-	LiveStreamLink pgtype.Text
+	LiveStreamLink *string
 	SportTypeID    int64
 	CreatorID      int64
 	TypeID         int64
-	TotalPlaces    pgtype.Int4
+	TotalPlaces    *int32
 	Place          string
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
@@ -105,9 +103,9 @@ type Group struct {
 	ID             int64
 	Institute      string
 	EnrollmentYear int32
-	Prefix         pgtype.Text
+	Prefix         *string
 	GroupTypeID    int64
-	GroupNumber    pgtype.Int2
+	GroupNumber    *int16
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	IsDeleted      bool
@@ -198,7 +196,7 @@ type User struct {
 	BirthDate         time.Time
 	Role              string
 	Password          []byte
-	GroupID           pgtype.Int8
+	GroupID           *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	IsDeleted         bool
@@ -220,7 +218,7 @@ type WorkoutAttendee struct {
 	WorkoutID int64
 	RequestID int64
 	Visited   bool
-	Review    pgtype.Text
+	Review    *string
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	IsDeleted bool
