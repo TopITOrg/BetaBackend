@@ -60,7 +60,7 @@ func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	_, GetUserError := wrapper.Db.Queries.GetUserById(ctx, userID)
+	currentUser, GetUserError := wrapper.Db.Queries.GetUserById(ctx, userID)
 	if GetUserError != nil {
 		fmt.Println(GetUserError)
 		ctx.JSON(http.StatusNotFound, gin.H{
@@ -69,15 +69,7 @@ func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if currentUserClaims.Role == "User" && currentUserClaims.ID == userID {
-		currentUser, GetUserError := wrapper.Db.Queries.GetUserById(ctx, userID)
-		if GetUserError != nil {
-			fmt.Println(GetUserError)
-			ctx.JSON(http.StatusNotFound, gin.H{
-				"message": "User not found",
-			})
-			return
-		}
+	if currentUserClaims.Role == shared.Student && currentUserClaims.ID == userID {
 
 		isValid, VerifyPasswordError := wrapper.PasswordHandler.VerifyPassword(request.Password, currentUser.Password)
 		if VerifyPasswordError != nil {
