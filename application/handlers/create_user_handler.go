@@ -44,7 +44,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	user, err := wrapper.Db.Queries.CreateUser(ctx, createParams)
+	user, err := wrapper.Db.Queries.CreateUser(ctx, &createParams)
 
 	if err != nil {
 		fmt.Println(err)

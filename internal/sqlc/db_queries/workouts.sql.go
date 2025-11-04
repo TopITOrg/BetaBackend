@@ -18,6 +18,7 @@ SET
     start_date = COALESCE($1, start_date),
     end_date = COALESCE($2, end_date),
     cancelled = COALESCE($3, cancelled),
+    created_at = NOW(),
     updated_at = NOW()
 WHERE id = $4 AND is_deleted = false
 RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at
