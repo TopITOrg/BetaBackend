@@ -17,7 +17,7 @@ create table metrics_targets(
     id         bigserial   primary key,
     metric_id  bigint      not null,
     user_id    bigint      not null,
-    value      double      not null,
+    value      bigint      not null,
     created_at timestamp   not null default now(),
     updated_at timestamp   not null default now(),
     is_deleted boolean     not null default false,

@@ -10,19 +10,21 @@ import (
 	"time"
 )
 
-const createWorkout = `-- name: CreateWorkout :one
-INSERT INTO workouts (club_id, start_date, end_date)
-VALUES ($1, $2, $3)
-RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at
+const getWorkoutByID = `-- name: GetWorkoutByID :one
+SELECT
+    w.id,
+    w.club_id,
+    w.start_date,
+    w.end_date,
+    w.cancelled,
+    w.created_at,
+    w.updated_at
+FROM workouts w
+WHERE w.id = $1 AND w.is_deleted = false
+LIMIT 1
 `
 
-type CreateWorkoutParams struct {
-	ClubID    int64
-	StartDate time.Time
-	EndDate   time.Time
-}
-
-type CreateWorkoutRow struct {
+type GetWorkoutByIDRow struct {
 	ID        int64
 	ClubID    int64
 	StartDate time.Time
@@ -32,9 +34,9 @@ type CreateWorkoutRow struct {
 	UpdatedAt time.Time
 }
 
-func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error) {
-	row := q.db.QueryRow(ctx, createWorkout, arg.ClubID, arg.StartDate, arg.EndDate)
-	var i CreateWorkoutRow
+func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error) {
+	row := q.db.QueryRow(ctx, getWorkoutByID, id)
+	var i GetWorkoutByIDRow
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
@@ -45,4 +47,64 @@ func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (C
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const getWorkoutsByClubID = `-- name: GetWorkoutsByClubID :many
+SELECT
+    w.id,
+    w.club_id,
+    w.start_date,
+    w.end_date,
+    w.cancelled,
+    w.created_at,
+    w.updated_at
+FROM workouts w
+WHERE w.club_id = $1 AND w.is_deleted = false
+ORDER BY w.start_date
+LIMIT $3
+    OFFSET $2
+`
+
+type GetWorkoutsByClubIDParams struct {
+	ClubID *int64
+	Offset *int32
+	Limit  *int32
+}
+
+type GetWorkoutsByClubIDRow struct {
+	ID        int64
+	ClubID    int64
+	StartDate time.Time
+	EndDate   time.Time
+	Cancelled bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error) {
+	rows, err := q.db.Query(ctx, getWorkoutsByClubID, arg.ClubID, arg.Offset, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetWorkoutsByClubIDRow
+	for rows.Next() {
+		var i GetWorkoutsByClubIDRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ClubID,
+			&i.StartDate,
+			&i.EndDate,
+			&i.Cancelled,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

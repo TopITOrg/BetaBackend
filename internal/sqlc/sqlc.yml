@@ -8,6 +8,7 @@ sql:
         package: "db_queries"
         out: "db_queries"
         sql_package: "pgx/v5"
+        emit_pointers_for_null_types: true
         overrides:
           - column: "*.created_at"
             go_type: "time.Time"
