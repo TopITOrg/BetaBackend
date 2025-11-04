@@ -95,6 +95,7 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 	engine.Use(middleware.AuthMiddleware(appl.wrapper))
 
 	controllers.UserController(engine, appl.wrapper)
+	controllers.ClubController(engine, appl.wrapper)
 
 	return nil
 }
@@ -111,7 +112,7 @@ func (appl *Application) Run() {
 	}
 
 	go func() {
-		fmt.Println("Server started on http://locahost:8080")
+		fmt.Println("Server started on http://localhost:8080")
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			panic(err)
 		}

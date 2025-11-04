@@ -9,6 +9,8 @@ import (
 )
 
 type Querier interface {
+	CheckExistsClName(ctx context.Context, name string) (int64, error)
+	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
