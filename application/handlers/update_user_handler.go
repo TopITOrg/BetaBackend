@@ -15,11 +15,11 @@ import (
 )
 
 func CheckUpdateAuth(userClaims claims.UserClaims, targetUserID int64) error {
-	if userClaims.Role == "Admin" {
+	if userClaims.Role == string(shared.Admin) {
 		return nil
 	}
 
-	if userClaims.Role == "User" {
+	if userClaims.Role == shared.Student {
 		if userClaims.ID == targetUserID {
 			return nil
 		}
