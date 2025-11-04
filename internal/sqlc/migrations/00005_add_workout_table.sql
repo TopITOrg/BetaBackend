@@ -9,8 +9,8 @@ create table workouts
     end_date        timestamp,
     cancelled       bool not null default false,
 
-    created_at      timestamp,
-    updated_at      timestamp,
+    created_at      timestamp DEFAULT NOW(),
+    updated_at      timestamp DEFAULT NOW(),
     is_deleted      boolean not null default false,
 
     constraint fk_workout_club foreign key (club_id) references clubs (id) on delete restrict

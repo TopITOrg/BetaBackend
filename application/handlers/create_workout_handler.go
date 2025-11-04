@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/create_workout"
-	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -37,9 +36,7 @@ func AttendeesForApprovedMembers(ctx *gin.Context, wrapper *service_wrapper.Wrap
 		}
 
 		if !errors.Is(GetAttendeeErr, sql.ErrNoRows) {
-			// Какая-то другая ошибка (не "не найдено")
 			fmt.Printf("Error checking attendee existence for workout %d and request %d: %s\n", workoutID, request.ID, GetAttendeeErr)
-			// Продолжаем для остальных участников
 			continue
 		}
 
@@ -81,9 +78,9 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if !validation.ValidateCreateWorkout(ctx, wrapper, request) {
-		return
-	}
+	// if !validation.ValidateCreateWorkout(ctx, wrapper, request) {
+	//	return
+	//}
 
 	workout, workoutCreationError := wrapper.Db.Queries.CreateWorkout(ctx, createParams)
 	if workoutCreationError != nil {
