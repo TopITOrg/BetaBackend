@@ -27,13 +27,7 @@ func GetWorkoutByIDHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	userClaims, ok := claimsRaw.(claims.UserClaims)
-	if !ok {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Invalid user claims",
-		})
-		return
-	}
+	userClaims := claimsRaw.(claims.UserClaims)
 
 	var request get_workout.GetWorkoutByIDRequest
 	if err := ctx.ShouldBindJSON(&request); err != nil {
