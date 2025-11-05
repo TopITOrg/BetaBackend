@@ -72,16 +72,14 @@ RETURNING
     created_at,
     updated_at,
     is_deleted,
-    (SELECT COALESCE(
-                    (g.prefix || '-' ||
-                     EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
-                     LPAD(g.group_number::text, 2, '0') ||
-                     gt.name ||
-                     '-' ||
-                     SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
-                        )::text,
-                    ''
-            )
+    (SELECT (g.prefix || '-' ||
+             EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+             LPAD(g.group_number::text, 2, '0') ||
+             gt.name ||
+             '-' ||
+             SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
+                )::text,
+            ''
      FROM groups g
               LEFT JOIN group_types gt ON g.group_type_id = gt.id
      WHERE g.id = users.group_id
@@ -91,10 +89,16 @@ RETURNING
         as group_name;
 
 -- name: CheckUExistByEmail :one
-SELECT COUNT(*) FROM users WHERE email = @email;
+SELECT COUNT(*)
+FROM users
+WHERE email = @email;
 
 -- name: CheckUExistBySNLink :one
-SELECT COUNT(*) FROM users WHERE social_network_link = @social_network_link;
+SELECT COUNT(*)
+FROM users
+WHERE social_network_link = @social_network_link;
 
 -- name: CheckUExistByPhoneNum :one
-SELECT COUNT(*) FROM users WHERE phone_number = @phone_number;
+SELECT COUNT(*)
+FROM users
+WHERE phone_number = @phone_number;

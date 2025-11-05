@@ -11,7 +11,9 @@ import (
 )
 
 const checkUExistByEmail = `-- name: CheckUExistByEmail :one
-SELECT COUNT(*) FROM users WHERE email = $1
+SELECT COUNT(*)
+FROM users
+WHERE email = $1
 `
 
 func (q *Queries) CheckUExistByEmail(ctx context.Context, email string) (int64, error) {
@@ -22,7 +24,9 @@ func (q *Queries) CheckUExistByEmail(ctx context.Context, email string) (int64, 
 }
 
 const checkUExistByPhoneNum = `-- name: CheckUExistByPhoneNum :one
-SELECT COUNT(*) FROM users WHERE phone_number = $1
+SELECT COUNT(*)
+FROM users
+WHERE phone_number = $1
 `
 
 func (q *Queries) CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error) {
@@ -33,7 +37,9 @@ func (q *Queries) CheckUExistByPhoneNum(ctx context.Context, phoneNumber string)
 }
 
 const checkUExistBySNLink = `-- name: CheckUExistBySNLink :one
-SELECT COUNT(*) FROM users WHERE social_network_link = $1
+SELECT COUNT(*)
+FROM users
+WHERE social_network_link = $1
 `
 
 func (q *Queries) CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error) {
@@ -225,16 +231,14 @@ RETURNING
     created_at,
     updated_at,
     is_deleted,
-    (SELECT COALESCE(
-                    (g.prefix || '-' ||
-                     EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
-                     LPAD(g.group_number::text, 2, '0') ||
-                     gt.name ||
-                     '-' ||
-                     SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
-                        )::text,
-                    ''
-            )
+    (SELECT (g.prefix || '-' ||
+             EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+             LPAD(g.group_number::text, 2, '0') ||
+             gt.name ||
+             '-' ||
+             SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
+                )::text,
+            ''
      FROM groups g
               LEFT JOIN group_types gt ON g.group_type_id = gt.id
      WHERE g.id = users.group_id
@@ -269,7 +273,7 @@ type UpdateUserRow struct {
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	IsDeleted         bool
-	GroupName         interface{}
+	GroupName         string
 }
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (UpdateUserRow, error) {
