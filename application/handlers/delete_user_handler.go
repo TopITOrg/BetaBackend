@@ -23,7 +23,7 @@ func CheckDeleteAuth(userClaims claims.UserClaims, targetUserID int64) error {
 		}
 	}
 
-	return errors.New("вы не можете удалить другого пользователя")
+	return errors.New("you can't delete this user")
 }
 
 func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
