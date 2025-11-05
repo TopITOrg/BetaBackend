@@ -7,40 +7,13 @@ import (
 	"net/http"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/get_workout"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
-	"sport_platform/internal/sqlc/db_queries"
 
 	"github.com/gin-gonic/gin"
 )
-
-func CheckWorkoutAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, userClaims claims.UserClaims, clubID int64) (bool, error) {
-	if userClaims.Role == "admin" {
-		return true, nil
-	}
-
-	isTeacher, CheckTeacherErr := wrapper.Db.Queries.CheckUserClubTrainer(ctx, db_queries.CheckUserClubTrainerParams{
-		ID:        clubID,
-		TeacherID: userClaims.ID,
-	})
-	if CheckTeacherErr != nil && !errors.Is(CheckTeacherErr, sql.ErrNoRows) {
-		return false, fmt.Errorf("error checking trainer status: %w", CheckTeacherErr)
-	}
-	if isTeacher {
-		return true, nil
-	}
-
-	isMember, checkMemberErr := wrapper.Db.Queries.CheckUserClubMember(ctx, db_queries.CheckUserClubMemberParams{
-		ClubID: clubID,
-		UserID: userClaims.ID,
-	})
-	if checkMemberErr != nil && !errors.Is(checkMemberErr, sql.ErrNoRows) {
-		return false, fmt.Errorf("error checking member status: %w", checkMemberErr)
-	}
-
-	return isMember, nil
-}
 
 func GetWorkoutByIDHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	claimsRaw, exists := ctx.Get(middleware.ClaimsKey)
@@ -93,9 +66,9 @@ func GetWorkoutByIDHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	accessCheck, err := CheckWorkoutAccess(ctx, wrapper, userClaims, workout.ClubID)
-	if err != nil {
-		fmt.Printf("Error checking workout access: %s\n", err)
+	accessCheck, checkErr := validation.CheckWorkoutAccess(ctx, wrapper, userClaims, workout.ClubID)
+	if checkErr != nil {
+		fmt.Printf("Error checking workout access: %s\n", checkErr)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Error checking access rights",
 		})
