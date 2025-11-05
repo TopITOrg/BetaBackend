@@ -10,6 +10,44 @@ import (
 	"time"
 )
 
+const checkUserClubMember = `-- name: CheckUserClubMember :one
+SELECT EXISTS(
+    SELECT 1 FROM club_join_requests
+    WHERE club_id = $1 AND user_id = $2 AND status = 'approved'
+) AS is_member
+`
+
+type CheckUserClubMemberParams struct {
+	ClubID int64
+	UserID int64
+}
+
+	func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error) {
+	row := q.db.QueryRow(ctx, checkUserClubMember, arg.ClubID, arg.UserID)
+	var is_member bool
+	err := row.Scan(&is_member)
+	return is_member, err
+}
+
+const checkUserClubTrainer = `-- name: CheckUserClubTrainer :one
+SELECT EXISTS(
+    SELECT 1 FROM clubs
+    WHERE id = $1 AND teacher_id = $2
+) AS is_trainer
+`
+
+type CheckUserClubTrainerParams struct {
+	ID        int64
+	TeacherID int64
+}
+
+func (q *Queries) CheckUserClubTrainer(ctx context.Context, arg CheckUserClubTrainerParams) (bool, error) {
+	row := q.db.QueryRow(ctx, checkUserClubTrainer, arg.ID, arg.TeacherID)
+	var is_trainer bool
+	err := row.Scan(&is_trainer)
+	return is_trainer, err
+}
+
 const getWorkoutByID = `-- name: GetWorkoutByID :one
 SELECT
     w.id,
