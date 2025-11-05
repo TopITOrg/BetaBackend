@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sport_platform/application/models/claims"
+	"sport_platform/application/models/shared"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
 
@@ -12,7 +13,7 @@ import (
 )
 
 func CheckWorkoutAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, userClaims claims.UserClaims, clubID int64) (bool, error) {
-	if userClaims.Role == "admin" {
+	if userClaims.Role == shared.Admin {
 		return true, nil
 	}
 
