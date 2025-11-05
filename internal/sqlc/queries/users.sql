@@ -89,3 +89,12 @@ RETURNING
        AND gt.is_deleted = false
      LIMIT 1)
         as group_name;
+
+-- name: CheckUExistByEmail :one
+SELECT COUNT(*) FROM users WHERE email = @email;
+
+-- name: CheckUExistBySNLink :one
+SELECT COUNT(*) FROM users WHERE social_network_link = @social_network_link;
+
+-- name: CheckUExistByPhoneNum :one
+SELECT COUNT(*) FROM users WHERE phone_number = @phone_number;

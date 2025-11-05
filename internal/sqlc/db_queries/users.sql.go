@@ -10,6 +10,39 @@ import (
 	"time"
 )
 
+const checkUExistByEmail = `-- name: CheckUExistByEmail :one
+SELECT COUNT(*) FROM users WHERE email = $1
+`
+
+func (q *Queries) CheckUExistByEmail(ctx context.Context, email string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistByEmail, email)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkUExistByPhoneNum = `-- name: CheckUExistByPhoneNum :one
+SELECT COUNT(*) FROM users WHERE phone_number = $1
+`
+
+func (q *Queries) CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistByPhoneNum, phoneNumber)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkUExistBySNLink = `-- name: CheckUExistBySNLink :one
+SELECT COUNT(*) FROM users WHERE social_network_link = $1
+`
+
+func (q *Queries) CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkUExistBySNLink, socialNetworkLink)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users
 (full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)

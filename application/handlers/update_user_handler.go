@@ -7,6 +7,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_user"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -19,81 +20,80 @@ func CheckUpdateAuth(userClaims claims.UserClaims, targetUserID int64) error {
 		return nil
 	}
 
-	if userClaims.Role == shared.Student {
-		if userClaims.ID == targetUserID {
-			return nil
-		}
+	if (userClaims.Role == shared.Student || userClaims.Role == shared.Teacher) && userClaims.ID == targetUserID {
+		return nil
 	}
 
-	return errors.New("вы не можете изменить данные другого пользователя")
+	return errors.New("you can update only your own user")
 }
 
 func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request update_user.UpdateUserRequest
 	if err := ctx.ShouldBindJSON(&request); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "Can't parse query",
-		})
+		fmt.Printf("Can't parse query: %v\n", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"message": "Can't parse query"})
 		return
 	}
 
-	userClaimsInterface, exists := ctx.Get("userClaims")
-	if !exists {
-		ctx.JSON(http.StatusUnauthorized, gin.H{
-			"message": "User not authenticated",
-		})
+	userClaimsInterface, _ := ctx.Get("userClaims")
+	currentUserClaims, ok := userClaimsInterface.(claims.UserClaims)
+	if !ok {
+		fmt.Printf("User not authenticated: %v\n", ok)
+		ctx.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
 		return
 	}
 
-	currentUserClaims := userClaimsInterface.(claims.UserClaims)
-
-	if err := CheckUpdateAuth(currentUserClaims, request.ID); err != nil {
-		fmt.Printf("Erorr: %v", err)
-		ctx.JSON(http.StatusForbidden, gin.H{
-			"message": err.Error(),
-		})
+	if CheckAuthErr := CheckUpdateAuth(currentUserClaims, request.ID); CheckAuthErr != nil {
+		fmt.Printf("Can't update user: %v\n", CheckAuthErr)
+		ctx.JSON(http.StatusForbidden, gin.H{"message": CheckAuthErr.Error()})
 		return
+	}
+
+	currentUser, UserByIErr := wrapper.Db.Queries.GetUserById(ctx, request.ID)
+	if UserByIErr != nil {
+		fmt.Printf("User not found: %v\n", UserByIErr)
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "User not found"})
+		return
+	}
+
+	password := currentUser.Password
+	if request.Password != "" {
+		password = wrapper.PasswordHandler.HashPassword(request.Password)
 	}
 
 	var updateParams db_queries.UpdateUserParams
+	mapperInstance := mapper.Mapper{}
 
-	paramsMappingError := mapper.Mapper{}.Map(
+	if mapperInstanceErr := mapperInstance.Map(
 		&updateParams,
 		request,
-		struct {
-			Password []byte
-			Role     string
-		}{
-			Password: wrapper.PasswordHandler.HashPassword(request.Password),
-			Role:     shared.Student,
+		map[string]interface{}{
+			"Password": password,
+			"ID":       request.ID,
+			"Role":     currentUser.Role,
 		},
-	)
+	); mapperInstanceErr != nil {
+		fmt.Printf("Error happended while mapperInstance: %v\n", mapperInstanceErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
+		return
+	}
 
-	if paramsMappingError != nil {
-		fmt.Printf("Mapping error: %v", paramsMappingError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
+	if !validation.ValidateEmailUniqueness(ctx, wrapper, request) ||
+		!validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request) ||
+		!validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request) {
 		return
 	}
 
 	user, UpdateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
 	if UpdateUserErr != nil {
-		fmt.Printf("Cant't update user: %v", UpdateUserErr)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
+		fmt.Printf("Error happended while UpdateUser: %v\n", UpdateUserErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
 		return
 	}
 
 	var response update_user.UpdateUserResponse
-
-	responseMappingError := mapper.Mapper{}.Map(&response, user)
-	if responseMappingError != nil {
-		fmt.Printf("Response mapping error: %v", responseMappingError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
+	if err := mapperInstance.Map(&response, user); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
 		return
 	}
 
