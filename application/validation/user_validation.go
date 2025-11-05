@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func ValEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
+func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
 	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, request.PhoneNumber)
 	if emailExistenceError != nil {
 		fmt.Printf("error happened while checking email uniqueness: %s\n", emailExistenceError)
@@ -27,7 +27,7 @@ func ValEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, requ
 	return true
 }
 
-func ValPNUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
+func ValidatePhoneNumberUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
 	pnExists, pnExistenceError := wrapper.Db.Queries.CheckUExistByPhoneNum(ctx, request.PhoneNumber)
 	if pnExistenceError != nil {
 		fmt.Printf("error happened while checking phone number uniqueness: %s\n", pnExistenceError)
@@ -45,7 +45,7 @@ func ValPNUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request
 	return true
 }
 
-func ValSnlUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
+func ValidateSocialNetworkUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
 	snlExists, snlExistenceError := wrapper.Db.Queries.CheckUExistBySNLink(ctx, request.SocialNetworkLink)
 	if snlExistenceError != nil {
 		fmt.Printf("error happened while checking snl uniqueness: %s\n", snlExistenceError)
@@ -60,21 +60,5 @@ func ValSnlUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, reques
 		})
 		return false
 	}
-	return true
-}
-
-func ValidateUsers(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
-	if !ValEmailUniqueness(ctx, wrapper, request) {
-		return false
-	}
-
-	if !ValPNUniqueness(ctx, wrapper, request) {
-		return false
-	}
-
-	if !ValSnlUniqueness(ctx, wrapper, request) {
-		return false
-	}
-
 	return true
 }

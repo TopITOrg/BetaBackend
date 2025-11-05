@@ -45,8 +45,9 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	val := validation.ValidateUsers(ctx, wrapper, request)
-	if !val {
+	if !validation.ValidateEmailUniqueness(ctx, wrapper, request) ||
+		!validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request) ||
+		!validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request) {
 		return
 	}
 
