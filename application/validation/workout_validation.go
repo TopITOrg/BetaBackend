@@ -28,7 +28,7 @@ func ValidateCreateWorkout(ctx *gin.Context, wrapper *service_wrapper.Wrapper, r
 		return false
 	}
 
-	isAdmin := userClaims.Role == string(shared.Admin)
+	isAdmin := userClaims.Role == shared.Admin
 	isTeacherOfClub := userClaims.Role == shared.Teacher && userClaims.ID == club.TeacherID
 
 	if !isAdmin && !isTeacherOfClub {
