@@ -7,7 +7,8 @@ package db_queries
 
 import (
 	"context"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const checkExistsClName = `-- name: CheckExistsClName :one
@@ -80,8 +81,8 @@ type CreateClubRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
 	IsDeleted              bool
 }
 
@@ -115,4 +116,69 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 		&i.IsDeleted,
 	)
 	return i, err
+}
+
+const getClubJoinRequest = `-- name: GetClubJoinRequest :one
+SELECT
+    cjr.id,
+    cjr.club_id,
+    clubs.name as club_name,
+    cjr.user_id,
+    users.full_name as user_name,
+    cjr.status,
+    cjr.created_at,
+    cjr.updated_at,
+    cjr.is_deleted
+FROM club_join_requests cjr
+         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+WHERE cjr.id = $1 AND cjr.is_deleted = false
+    LIMIT 1
+`
+
+type GetClubJoinRequestRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	UserID    int64
+	UserName  string
+	Status    string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+func (q *Queries) GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error) {
+	row := q.db.QueryRow(ctx, getClubJoinRequest, id)
+	var i GetClubJoinRequestRow
+	err := row.Scan(
+		&i.ID,
+		&i.ClubID,
+		&i.ClubName,
+		&i.UserID,
+		&i.UserName,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}
+
+const updateClubJoinRequestStatus = `-- name: UpdateClubJoinRequestStatus :exec
+UPDATE club_join_requests
+SET
+    status = $1,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = $2 AND is_deleted = false
+`
+
+type UpdateClubJoinRequestStatusParams struct {
+	Status string
+	ID     int64
+}
+
+func (q *Queries) UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) error {
+	_, err := q.db.Exec(ctx, updateClubJoinRequestStatus, arg.Status, arg.ID)
+	return err
 }

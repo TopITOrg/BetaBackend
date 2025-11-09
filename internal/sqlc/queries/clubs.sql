@@ -34,3 +34,27 @@ LIMIT 1;
 
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
+
+-- name: UpdateClubJoinRequestStatus :exec
+UPDATE club_join_requests
+SET
+    status = @status,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = @id AND is_deleted = false;
+
+-- name: GetClubJoinRequest :one
+SELECT
+    cjr.id,
+    cjr.club_id,
+    clubs.name as club_name,
+    cjr.user_id,
+    users.full_name as user_name,
+    cjr.status,
+    cjr.created_at,
+    cjr.updated_at,
+    cjr.is_deleted
+FROM club_join_requests cjr
+         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+WHERE cjr.id = @id AND cjr.is_deleted = false
+    LIMIT 1;

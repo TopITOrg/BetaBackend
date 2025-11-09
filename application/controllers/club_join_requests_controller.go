@@ -1,0 +1,16 @@
+package controllers
+
+import (
+	"sport_platform/application/handlers"
+	"sport_platform/internal/service_wrapper"
+
+	"github.com/gin-gonic/gin"
+)
+
+func ClubJoinRequestController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
+	routerGroup := engine.Group("/club-join-requests")
+
+	routerGroup.PUT("/:requestId", func(context *gin.Context) {
+		handlers.UpdateJoinRequestStatusHandler(context, wrapper)
+	})
+}
