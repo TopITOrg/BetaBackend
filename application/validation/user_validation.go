@@ -10,7 +10,7 @@ import (
 )
 
 func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request create_user.CreateUserRequest) bool {
-	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, request.PhoneNumber)
+	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, request.Email)
 	if emailExistenceError != nil {
 		fmt.Printf("error happened while checking email uniqueness: %s\n", emailExistenceError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
