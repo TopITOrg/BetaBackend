@@ -37,16 +37,10 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	hasAccess, checkAccessErr := validation.CheckWorkoutUpdateAccess(ctx, wrapper, userClaims, request.ID)
 	if checkAccessErr != nil {
-		if checkAccessErr.Error() == "workout not found" {
-			ctx.JSON(http.StatusNotFound, gin.H{
-				"message": "Workout not found",
-			})
-		} else {
-			fmt.Printf("Error checking workout update access: %s\n", checkAccessErr)
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"message": "Error checking access rights",
-			})
-		}
+		fmt.Printf("Error checking workout access: %s", checkAccessErr)
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"message": "Unknown error",
+		})
 		return
 	}
 
@@ -55,9 +49,18 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if !validation.ValidateWorkoutUpdateData(request) {
-		ctx.JSON(http.StatusBadRequest, gin.H{"message": "Invalid workout data"})
-		return
+	validateOk, validateErr := validation.ValidateWorkoutUpdateData(request)
+	if validateErr != nil {
+		fmt.Printf("Error hapended while validating workout update request: %s", validateErr)
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"message": "Unknown error",
+		})
+	}
+	if !validateOk {
+		fmt.Printf("Wrong request to update workout: %s", validateErr)
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"message": "Unknown error",
+		})
 	}
 
 	updateParams := &db_queries.UpdateWorkoutParams{

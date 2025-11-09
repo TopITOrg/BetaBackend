@@ -3,7 +3,6 @@ package validation
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_workout"
@@ -18,9 +17,9 @@ func CheckWorkoutUpdateAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 	workout, getWorkoutErr := wrapper.Db.Queries.GetWorkoutByID(ctx, workoutID)
 	if getWorkoutErr != nil {
 		if errors.Is(getWorkoutErr, sql.ErrNoRows) {
-			return false, fmt.Errorf("workout not found")
+			return false, errors.New("workout not found")
 		}
-		return false, fmt.Errorf("failed to get workout: %w", getWorkoutErr)
+		return false, errors.New("failed to get workout")
 	}
 
 	if userClaims.Role == shared.Admin {
@@ -32,22 +31,22 @@ func CheckWorkoutUpdateAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 		TeacherID: userClaims.ID,
 	})
 	if checkTeacherErr != nil && !errors.Is(checkTeacherErr, sql.ErrNoRows) {
-		return false, fmt.Errorf("error checking trainer status: %w", checkTeacherErr)
+		return false, errors.New("error checking teacher status")
 	}
 
 	return isTeacher, nil
 }
 
-func ValidateWorkoutUpdateData(request update_workout.UpdateWorkoutRequest) bool {
+func ValidateWorkoutUpdateData(request update_workout.UpdateWorkoutRequest) (bool, error) {
 	if request.StartDate != nil && request.EndDate != nil {
 		if request.StartDate.After(*request.EndDate) {
-			return false
+			return false, errors.New("start date needs to be before end date")
 		}
 	}
 
 	if request.StartDate != nil && request.StartDate.Before(time.Now()) {
-		return false
+		return false, errors.New("start date needs to be in the future")
 	}
 
-	return true
+	return true, nil
 }
