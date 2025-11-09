@@ -83,7 +83,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if emailCheckError != nil || phoneCheckError != nil || snlCheckError != nil {
 		fmt.Printf("error happended while checkong data uniquencess\n")
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "error happended while checkong data uniquencess",
+			"message": "error happened while checking data uniqueness",
 		})
 	}
 	if !(emailOk || phoneOk || snlOk) {
