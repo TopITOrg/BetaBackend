@@ -88,7 +88,8 @@ FROM clubs
 WHERE clubs.is_deleted = false AND
     (clubs.name LIKE '%' || @name || '%' OR @name IS NULL) AND
     (clubs.place LIKE '%' || @place || '%' OR @place IS NULL) AND
-    (sport_types.name LIKE '%' || @sport_type || '%' or @sport_type IS NULL)
+    (sport_types.name LIKE '%' || @sport_type || '%' or @sport_type IS NULL) AND
+    (users.full_name LIKE '%' || @teacher || '%' or @teacher IS NULL)
 ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset')

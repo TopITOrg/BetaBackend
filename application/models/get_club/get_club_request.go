@@ -10,4 +10,5 @@ type GetClubsRequest struct {
 	Name      *string `json:"name"`
 	Place     *string `json:"place"`
 	SportType *string `json:"sport_type"`
+	Teacher   *string `json:"teacher"`
 }
