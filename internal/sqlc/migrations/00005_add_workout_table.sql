@@ -3,7 +3,7 @@
 
 create table workouts 
 (
-    id              bigserial,
+    id              bigserial primary key ,
     club_id         bigint not null, 
     start_date      timestamp,
     end_date        timestamp,
@@ -22,7 +22,7 @@ create table workouts
 
 create table workout_attendees
 (
-    id              bigserial,
+    id              bigserial primary key ,
     workout_id      bigint not null,
     request_id      bigint not null,
     visited bool    not null default false,
@@ -30,7 +30,7 @@ create table workout_attendees
 
     created_at      timestamp,
     updated_at      timestamp,
-    is_deleted      boolean not null default false
+    is_deleted      boolean not null default false,
 
     constraint fk_workout_attendee_workout foreign key (workout_id) references workouts (id) on delete restrict,
     constraint fk_workout_attendee_request foreign key (request_id) references club_join_requests (id) on delete restrict
@@ -44,7 +44,7 @@ create table workout_metrics
 (
   workout_attendee_id       bigint not null,
   metric_id                 bigint not null,
-  value                     double precition not null,
+  value                     double precision not null,
   
   created_at                timestamp,
   updated_at                timestamp,

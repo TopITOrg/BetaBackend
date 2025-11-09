@@ -17,7 +17,7 @@ create table attachments (
     type_id    bigint       not null,
     created_at timestamp    not null default now(),
     updated_at timestamp    not null default now(),
-    is_deleted boolean      not null default false
+    is_deleted boolean      not null default false,
 
     constraint fk_attachment_type foreign key (type_id) references attachment_types (id) on delete restrict
 );
