@@ -43,7 +43,7 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
+	teacherID, getClubError := wrapper.Db.Queries.GetTeacherByClubID(ctx, request.ID)
 	if getClubError != nil {
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
 		if errors.Is(getClubError, sql.ErrNoRows) {
@@ -64,7 +64,7 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	authErr := checkUpdAuth(userClaims, club)
+	authErr := checkUpdAuth(userClaims, teacherID)
 	if authErr != "" {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
@@ -128,14 +128,14 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 }
 
-func checkUpdAuth(userClaims claims.UserClaims, club db_queries.GetClubByIDRow) string {
+func checkUpdAuth(userClaims claims.UserClaims, teacherID int64) string {
 
 	if userClaims.Role == shared.Admin {
 		return ""
 	}
 
 	if userClaims.Role == shared.Teacher {
-		if userClaims.ID == club.TeacherID {
+		if userClaims.ID == teacherID {
 			return ""
 		}
 		return "You can only update clubs you own"
