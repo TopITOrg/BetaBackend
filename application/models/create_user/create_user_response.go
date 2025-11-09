@@ -13,8 +13,8 @@ type CreateUserResponse struct {
 	Email             string          `json:"email"`
 	BirthDate         time.Time       `json:"birth_date"`
 	Role              shared.UserRole `json:"role"`
-	GroupID           *int64          `json:"group_id"`
-	GroupName         string          `json:"group_name"`
+	GroupID           *int64          `json:"group_id,omitempty"`
+	GroupName         string          `json:"group_name,omitempty"`
 	CreatedAt         time.Time       `json:"created_at"`
 	UpdatedAt         time.Time       `json:"updated_at"`
 	AccessToken       string          `json:"access_token"`
