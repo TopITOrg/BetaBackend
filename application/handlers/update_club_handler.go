@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/claims"
@@ -44,6 +46,15 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
 	if getClubError != nil {
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
+		if errors.Is(getClubError, sql.ErrNoRows) {
+			ctx.JSON(
+				http.StatusNotFound,
+				gin.H{
+					"message": "No such club",
+				},
+			)
+			return
+		}
 		ctx.JSON(
 			http.StatusInternalServerError,
 			gin.H{
@@ -79,9 +90,9 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 	updateError := wrapper.Db.Queries.UpdateClub(ctx, updateParams)
 	if updateError != nil {
-		fmt.Printf("Delete error: %v\n", updateError)
+		fmt.Printf("Update error: %v\n", updateError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Failed to delete club",
+			"message": "Failed to update club",
 		})
 		return
 	}
@@ -90,7 +101,7 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if updatedClubError != nil {
 		fmt.Printf("Error getting a response: %v\n", updatedClubError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Failed to delete club",
+			"message": "Failed to update club",
 		})
 		return
 	}
