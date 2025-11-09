@@ -16,7 +16,6 @@ import (
 	"sport_platform/internal/password"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db"
-	"sport_platform/internal/validators"
 	"syscall"
 	"time"
 
@@ -27,7 +26,6 @@ type Application struct {
 	engine        *gin.Engine
 	wrapper       *service_wrapper.Wrapper
 	configuration configuration.IConfiguration
-	validators    *validators.CustomValidators
 }
 
 func (appl *Application) GetEnv() error {
@@ -80,8 +78,6 @@ func (appl *Application) ConstructClients() error {
 	}
 	appl.wrapper.JwtHandler = jwt.CreateHandler[claims.UserClaims](jwtConfig.(*jwt.JwtConfig))
 
-	appl.validators = validators.NewCustomValidators(appl.wrapper)
-
 	return nil
 }
 
@@ -99,13 +95,9 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 	engine.Use(middleware.AuthMiddleware(appl.wrapper))
 
 	controllers.UserController(engine, appl.wrapper)
-	controllers.ClubController(engine, appl.wrapper, appl.validators)
+	controllers.ClubController(engine, appl.wrapper)
 
 	return nil
-}
-
-func (appl *Application) GetValidators() *validators.CustomValidators {
-	return appl.validators
 }
 
 func (appl *Application) Run() {
@@ -153,6 +145,5 @@ func CreateApplication() *Application {
 		engine:        engine,
 		wrapper:       &service_wrapper.Wrapper{},
 		configuration: configuration.CreateConfiguration(),
-		validators:    validators.NewCustomValidators(nil),
 	}
 }

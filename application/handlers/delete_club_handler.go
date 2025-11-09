@@ -5,15 +5,13 @@ import (
 	"net/http"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/delete_club"
-	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
-	"sport_platform/internal/validators"
 
 	"github.com/gin-gonic/gin"
 )
 
-func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper, validators *validators.CustomValidators) {
+func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	claimsRaw, exists := ctx.Get(middleware.ClaimsKey)
 	if !exists {
@@ -34,23 +32,6 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper, valid
 		return
 	}
 
-	request.UserID = userClaims.ID
-
-	if !validators.ClubExists(request.ClubID) {
-		fmt.Printf("db error: Club with ID %d not found\n", request.ClubID)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Something unusual happened",
-		})
-		return
-	}
-
-	if !validators.ClubOwnerOrAdmin(userClaims.ID, request.ClubID) {
-		ctx.JSON(http.StatusForbidden, gin.H{
-			"message": "You don't have permission to delete this club",
-		})
-		return
-	}
-
 	fmt.Printf("Deleting club with ID: %d\n", request.ClubID)
 
 	deleteError := wrapper.Db.Queries.SDeleteClub(ctx, request.ClubID)
@@ -62,27 +43,9 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper, valid
 		return
 	}
 
-	var response delete_club.DeleteClubResponse
-
-	mappingError := mapper.Mapper{}.Map(
-		&response,
-		struct {
-			Message string
-			ID      int64
-		}{
-			Message: "Successfully deleted a club",
-			ID:      request.ClubID,
-		},
-	)
-	if mappingError != nil {
-		fmt.Printf("Error happened while generating response: %s\n", mappingError)
-		ctx.JSON(
-			http.StatusInternalServerError,
-			gin.H{
-				"message": "Something unusual happened",
-			},
-		)
-		return
+	response := delete_club.DeleteClubResponse{
+		Message: "Successfully deleted a club",
+		ID:      request.ClubID,
 	}
 
 	ctx.JSON(
