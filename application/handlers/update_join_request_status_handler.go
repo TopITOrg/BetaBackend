@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/claims"
@@ -77,8 +79,17 @@ func UpdateJoinRequestStatusHandler(ctx *gin.Context, wrapper *service_wrapper.W
 	updatedClub, updatedClubError := wrapper.Db.Queries.GetClubJoinRequest(ctx, request.ID)
 	if updatedClubError != nil {
 		fmt.Printf("Error getting a response: %v\n", updatedClubError)
+		if errors.Is(updatedClubError, sql.ErrNoRows) {
+			ctx.JSON(
+				http.StatusNotFound,
+				gin.H{
+					"message": "No club you're updating a join request for",
+				},
+			)
+			return
+		}
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Failed to get club join request after updating",
+			"message": "Failed to update club join request",
 		})
 		return
 	}
