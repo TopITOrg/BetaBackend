@@ -1,10 +1,7 @@
 package update_club
 
-type ClubUri struct {
-	ID int64 `uri:"id" binding:"required"`
-}
-
 type UpdateClubRequest struct {
+	ID                     int64   `uri:"id" binding:"required"`
 	Name                   *string `json:"name,omitempty"`
 	Description            *string `json:"description,omitempty"`
 	SportTypeID            *int64  `json:"sport_type_id,omitempty"`

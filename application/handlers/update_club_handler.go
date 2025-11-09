@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/claims"
+	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_club"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
@@ -22,8 +23,8 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	var clubUri update_club.ClubUri
-	if err := ctx.ShouldBindUri(&clubUri); err != nil {
+	var request update_club.UpdateClubRequest
+	if err := ctx.ShouldBindUri(&request); err != nil {
 		fmt.Printf("ID parsing error: %s\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "invalid club id",
@@ -32,7 +33,6 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 	userClaims := claimsRaw.(claims.UserClaims)
 
-	var request update_club.UpdateClubRequest
 	if err := ctx.ShouldBindJSON(&request); err != nil {
 		fmt.Printf("Parsing error: %s\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -41,7 +41,7 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, clubUri.ID)
+	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
 	if getClubError != nil {
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
 		ctx.JSON(
@@ -54,26 +54,21 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 
 	authErr := checkUpdAuth(userClaims, club)
-	if authErr != nil {
+	if authErr != "" {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
 			http.StatusForbidden,
 			gin.H{
-				"message": authErr.Message,
+				"message": authErr,
 			})
 		return
 	}
 
-	fmt.Printf("Updating club with ID: %d\n", clubUri.ID)
+	fmt.Printf("Updating club with ID: %d\n", request.ID)
 	var updateParams db_queries.UpdateClubParams
 	paramsMappingError := mapper.Mapper{}.Map(
 		&updateParams,
 		request,
-		struct {
-			ID int64
-		}{
-			ID: clubUri.ID,
-		},
 	)
 	if paramsMappingError != nil {
 		fmt.Println(paramsMappingError)
@@ -91,7 +86,7 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	updatedClub, updatedClubError := wrapper.Db.Queries.GetClubByID(ctx, clubUri.ID)
+	updatedClub, updatedClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
 	if updatedClubError != nil {
 		fmt.Printf("Error getting a response: %v\n", updatedClubError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
@@ -122,26 +117,17 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 }
 
-type UpdError struct {
-	Message string
-}
+func checkUpdAuth(userClaims claims.UserClaims, club db_queries.GetClubByIDRow) string {
 
-func checkUpdAuth(userClaims claims.UserClaims, club db_queries.GetClubByIDRow) *UpdError {
-
-	if userClaims.Role == "Admin" {
-		return nil
+	if userClaims.Role == shared.Admin {
+		return ""
 	}
 
-	if userClaims.Role == "Teacher" {
+	if userClaims.Role == shared.Teacher {
 		if userClaims.ID == club.TeacherID {
-			return nil
+			return ""
 		}
-		return &UpdError{
-			Message: "You can only update clubs you own",
-		}
+		return "You can only update clubs you own"
 	}
-
-	return &UpdError{
-		Message: "You don't have permissions to update this club",
-	}
+	return "You don't have permissions to update this club"
 }
