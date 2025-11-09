@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/create_workout"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -78,9 +79,21 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	// if !validation.ValidateCreateWorkout(ctx, wrapper, request) {
-	//	return
-	//}
+	validateOk, validateErr := validation.ValidateCreateWorkout(ctx, wrapper, request)
+
+	if validateErr != nil {
+		fmt.Printf("Error while validating create workout: %s\n", validateErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+	}
+
+	if !validateOk {
+		fmt.Printf("Invalid create workout request\n")
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Unknown error",
+		})
+	}
 
 	workout, workoutCreationError := wrapper.Db.Queries.CreateWorkout(ctx, createParams)
 	if workoutCreationError != nil {
