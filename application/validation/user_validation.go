@@ -1,64 +1,44 @@
 package validation
 
 import (
+	"errors"
 	"fmt"
-	"net/http"
 	"sport_platform/application/models/update_user"
 	"sport_platform/internal/service_wrapper"
 
 	"github.com/gin-gonic/gin"
 )
 
-func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) bool {
+func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
 	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, *request.PhoneNumber)
 	if emailExistenceError != nil {
-		fmt.Printf("error happened while checking email uniqueness: %s\n", emailExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return false
+		return false, errors.New("error happened while checking email uniqueness")
 	}
 	if emailExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this email already exists",
-		})
-		return false
+		return false, nil
 	}
-	return true
+	return true, nil
 }
 
-func ValidatePhoneNumberUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) bool {
+func ValidatePhoneNumberUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
 	pnExists, pnExistenceError := wrapper.Db.Queries.CheckUExistByPhoneNum(ctx, *request.PhoneNumber)
 	if pnExistenceError != nil {
-		fmt.Printf("error happened while checking phone number uniqueness: %s\n", pnExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return false
+		return false, errors.New("error happened while checking phone number uniqueness")
 	}
 	if pnExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this phone number already exists",
-		})
-		return false
+		return false, nil
 	}
-	return true
+	return true, nil
 }
 
-func ValidateSocialNetworkUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) bool {
+func ValidateSocialNetworkUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
 	snlExists, snlExistenceError := wrapper.Db.Queries.CheckUExistBySNLink(ctx, *request.SocialNetworkLink)
 	if snlExistenceError != nil {
 		fmt.Printf("error happened while checking snl uniqueness: %s\n", snlExistenceError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
-		})
-		return false
+		return false, nil
 	}
 	if snlExists != 0 {
-		ctx.JSON(http.StatusConflict, gin.H{
-			"message": "User with this social network link already exists",
-		})
-		return false
+		return false, nil
 	}
-	return true
+	return true, nil
 }

@@ -77,10 +77,20 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if !validation.ValidateEmailUniqueness(ctx, wrapper, request) ||
-		!validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request) ||
-		!validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request) {
-		return
+	emailOk, emailCheckError := validation.ValidateEmailUniqueness(ctx, wrapper, request)
+	phoneOk, phoneCheckError := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
+	snlOk, snlCheckError := validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request)
+	if emailCheckError != nil || phoneCheckError != nil || snlCheckError != nil {
+		fmt.Printf("error happended while checkong data uniquencess\n")
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "error happended while checkong data uniquencess",
+		})
+	}
+	if !(emailOk || phoneOk || snlOk) {
+		fmt.Printf("You can't update this user\n")
+		ctx.JSON(http.StatusForbidden, gin.H{
+			"message": "You can't update this user",
+		})
 	}
 
 	user, UpdateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
