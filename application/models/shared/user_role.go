@@ -3,7 +3,7 @@ package shared
 type UserRole string
 
 const (
-	Admin   UserRole = "Admin"
-	Student          = "Student"
-	Teacher          = "Teacher"
+	Admin   = "Admin"
+	Student = "Student"
+	Teacher = "Teacher"
 )

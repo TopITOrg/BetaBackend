@@ -9,9 +9,9 @@ import (
 )
 
 type Querier interface {
-	CheckClubAccess(ctx context.Context, arg CheckClubAccessParams) (bool, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
+	GetTeacherByClubID(ctx context.Context, id int64) (int64, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
 	SDeleteClub(ctx context.Context, id int64) error

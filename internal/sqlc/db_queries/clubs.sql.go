@@ -10,30 +10,6 @@ import (
 	"time"
 )
 
-const checkClubAccess = `-- name: CheckClubAccess :one
-SELECT
-    CASE
-        WHEN u.role = 'Admin' THEN true
-        WHEN c.teacher_id = $1 AND u.role = 'Teacher' THEN true
-        ELSE false
-        END as has_access
-FROM clubs c
-         LEFT JOIN users u ON u.id = $1
-WHERE c.id = $2 AND c.is_deleted = false AND u.is_deleted = false
-`
-
-type CheckClubAccessParams struct {
-	TeacherID int64
-	ID        int64
-}
-
-func (q *Queries) CheckClubAccess(ctx context.Context, arg CheckClubAccessParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkClubAccess, arg.TeacherID, arg.ID)
-	var has_access bool
-	err := row.Scan(&has_access)
-	return has_access, err
-}
-
 const getClubByID = `-- name: GetClubByID :one
 SELECT
     c.id,
@@ -52,9 +28,9 @@ SELECT
     c.updated_at,
     c.is_deleted
 FROM clubs c
-         LEFT JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
-         LEFT JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         LEFT JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = $1 AND c.is_deleted = false
     LIMIT 1
 `
@@ -98,6 +74,21 @@ func (q *Queries) GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, er
 		&i.IsDeleted,
 	)
 	return i, err
+}
+
+const getTeacherByClubID = `-- name: GetTeacherByClubID :one
+SELECT
+    c.teacher_id
+FROM clubs c
+WHERE c.id = $1 AND c.is_deleted = false
+    LIMIT 1
+`
+
+func (q *Queries) GetTeacherByClubID(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRow(ctx, getTeacherByClubID, id)
+	var teacher_id int64
+	err := row.Scan(&teacher_id)
+	return teacher_id, err
 }
 
 const sDeleteClub = `-- name: SDeleteClub :exec

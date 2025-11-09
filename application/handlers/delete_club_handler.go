@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/delete_club"
+	"sport_platform/application/models/shared"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 
@@ -24,11 +27,42 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	userClaims := claimsRaw.(claims.UserClaims)
 
 	var request delete_club.DeleteClubRequest
-	if err := ctx.ShouldBindQuery(&request); err != nil {
+	if err := ctx.ShouldBindUri(&request); err != nil {
 		fmt.Printf("Parsing error: %s\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "No such ID",
 		})
+		return
+	}
+	teacherID, getClubError := wrapper.Db.Queries.GetTeacherByClubID(ctx, request.ClubID)
+	if getClubError != nil {
+		fmt.Printf("Error happened while getting club: %s\n", getClubError)
+		if errors.Is(getClubError, sql.ErrNoRows) {
+			ctx.JSON(
+				http.StatusNotFound,
+				gin.H{
+					"message": "No such club",
+				},
+			)
+			return
+		}
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
+		return
+	}
+
+	authErr := checkDelAuth(userClaims, teacherID)
+	if authErr != "" {
+		fmt.Println("User has no rights for this action")
+		ctx.JSON(
+			http.StatusForbidden,
+			gin.H{
+				"message": authErr,
+			})
 		return
 	}
 
@@ -52,4 +86,19 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		http.StatusOK,
 		response,
 	)
+}
+
+func checkDelAuth(userClaims claims.UserClaims, teacherID int64) string {
+
+	if userClaims.Role == shared.Admin {
+		return ""
+	}
+
+	if userClaims.Role == shared.Teacher {
+		if userClaims.ID == teacherID {
+			return ""
+		}
+		return "You can only delete clubs you own"
+	}
+	return "You don't have permissions to delete this club"
 }
