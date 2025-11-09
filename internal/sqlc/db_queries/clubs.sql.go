@@ -117,3 +117,60 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 	)
 	return i, err
 }
+
+const createClubJoinRequest = `-- name: CreateClubJoinRequest :one
+WITH inserted_club_join_request AS (
+INSERT INTO club_join_requests (club_id, user_id, status)
+VALUES ($1, $2, $3)
+RETURNING id, club_id, user_id, status, created_at, updated_at, is_deleted
+)
+SELECT
+    icjr.id,
+    icjr.club_id,
+    clubs.name as club_name,
+    icjr.user_id,
+    users.full_name as user_name,
+    icjr.status,
+    icjr.created_at,
+    icjr.updated_at,
+    icjr.is_deleted
+FROM inserted_club_join_request icjr
+         LEFT JOIN users on icjr.user_id = users.id AND users.is_deleted = false
+         LEFT JOIN clubs on icjr.club_id = clubs.id and clubs.is_deleted = false
+    LIMIT 1
+`
+
+type CreateClubJoinRequestParams struct {
+	ClubID int64
+	UserID int64
+	Status string
+}
+
+type CreateClubJoinRequestRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  *string
+	UserID    int64
+	UserName  *string
+	Status    string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+func (q *Queries) CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinRequestParams) (CreateClubJoinRequestRow, error) {
+	row := q.db.QueryRow(ctx, createClubJoinRequest, arg.ClubID, arg.UserID, arg.Status)
+	var i CreateClubJoinRequestRow
+	err := row.Scan(
+		&i.ID,
+		&i.ClubID,
+		&i.ClubName,
+		&i.UserID,
+		&i.UserName,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}

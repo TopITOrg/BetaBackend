@@ -136,7 +136,7 @@ type MetricsTarget struct {
 	ID        int64
 	MetricID  int64
 	UserID    int64
-	Value     interface{}
+	Value     float64
 	CreatedAt pgtype.Timestamp
 	UpdatedAt pgtype.Timestamp
 	IsDeleted bool
@@ -205,7 +205,7 @@ type User struct {
 }
 
 type Workout struct {
-	ID        *int64
+	ID        int64
 	ClubID    int64
 	StartDate pgtype.Timestamp
 	EndDate   pgtype.Timestamp
@@ -216,7 +216,7 @@ type Workout struct {
 }
 
 type WorkoutAttendee struct {
-	ID        *int64
+	ID        int64
 	WorkoutID int64
 	RequestID int64
 	Visited   bool
