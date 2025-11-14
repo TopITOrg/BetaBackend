@@ -13,6 +13,7 @@ import (
 	"sport_platform/internal/sqlc/db_queries"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 )
 
 func CheckUpdateAuth(userClaims claims.UserClaims, targetUserID int64) error {
@@ -42,22 +43,27 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if CheckAuthErr := CheckUpdateAuth(currentUserClaims, request.ID); CheckAuthErr != nil {
-		fmt.Printf("Can't update user: %v\n", CheckAuthErr)
-		ctx.JSON(http.StatusForbidden, gin.H{"message": CheckAuthErr.Error()})
+	if checkAuthErr := CheckUpdateAuth(currentUserClaims, request.ID); checkAuthErr != nil {
+		fmt.Printf("Can't update user: %v\n", checkAuthErr)
+		ctx.JSON(http.StatusForbidden, gin.H{"message": checkAuthErr.Error()})
 		return
 	}
 
-	currentUser, UserByIErr := wrapper.Db.Queries.GetUserById(ctx, request.ID)
-	if UserByIErr != nil {
-		fmt.Printf("User not found: %v\n", UserByIErr)
-		ctx.JSON(http.StatusNotFound, gin.H{"message": "User not found"})
+	currentUser, userByIDErr := wrapper.Db.Queries.GetUserById(ctx, request.ID)
+	switch {
+	case userByIDErr != nil:
+		fmt.Printf("User not found: %v\n", userByIDErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": userByIDErr.Error()})
+		return
+	case errors.Is(userByIDErr, pgx.ErrNoRows):
+		fmt.Printf("Something went wrong: %v\n", userByIDErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "User not found"})
 		return
 	}
 
 	password := currentUser.Password
-	if request.Password != "" {
-		password = wrapper.PasswordHandler.HashPassword(request.Password)
+	if request.Password != nil {
+		password = wrapper.PasswordHandler.HashPassword(*request.Password)
 	}
 
 	var updateParams db_queries.UpdateUserParams
@@ -67,9 +73,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		&updateParams,
 		request,
 		map[string]interface{}{
-			"Password": password,
-			"ID":       request.ID,
-			"Role":     currentUser.Role,
+			"Role": nil,
 		},
 	); mapperInstanceErr != nil {
 		fmt.Printf("Error happended while mapperInstance: %v\n", mapperInstanceErr)
@@ -77,31 +81,34 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
+	updateParams.Password = &password
+
 	emailOk, emailCheckError := validation.ValidateEmailUniqueness(ctx, wrapper, request)
 	phoneOk, phoneCheckError := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
 	snlOk, snlCheckError := validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request)
 	if emailCheckError != nil || phoneCheckError != nil || snlCheckError != nil {
-		fmt.Printf("error happended while checkong data uniquencess\n")
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		fmt.Printf("error happended while checking data uniquencess\n")
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "error happened while checking data uniqueness",
 		})
 	}
-	if !(emailOk || phoneOk || snlOk) {
+	if !emailOk || !phoneOk || !snlOk {
 		fmt.Printf("You can't update this user\n")
 		ctx.JSON(http.StatusForbidden, gin.H{
 			"message": "You can't update this user",
 		})
 	}
 
-	user, UpdateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
-	if UpdateUserErr != nil {
-		fmt.Printf("Error happended while UpdateUser: %v\n", UpdateUserErr)
+	user, updateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
+	if updateUserErr != nil {
+		fmt.Printf("Error happended while UpdateUser: %v\n", updateUserErr)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
 		return
 	}
 
 	var response update_user.UpdateUserResponse
 	if err := mapperInstance.Map(&response, user); err != nil {
+		fmt.Printf("Error happended while mapperInstance Map: %v\n", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
 		return
 	}
