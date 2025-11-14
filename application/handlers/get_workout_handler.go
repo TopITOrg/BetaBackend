@@ -38,25 +38,26 @@ func GetWorkoutByIDHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	workout, GetWorkoutError := wrapper.Db.Queries.GetWorkoutByID(ctx, request.ID)
-	if GetWorkoutError != nil {
-		fmt.Printf("Error happened while getting workout: %s\n", GetWorkoutError)
-		switch {
-		case errors.Is(GetWorkoutError, sql.ErrNoRows):
-			ctx.JSON(
-				http.StatusNotFound,
-				gin.H{
-					"message": "Workout not found",
-				},
-			)
-		default:
-			ctx.JSON(
-				http.StatusInternalServerError,
-				gin.H{
-					"message": "Something unusual happened",
-				},
-			)
-		}
+	workout, getWorkoutError := wrapper.Db.Queries.GetWorkoutByID(ctx, request.ID)
+	switch {
+	case getWorkoutError == nil:
+	case errors.Is(getWorkoutError, sql.ErrNoRows):
+		fmt.Printf("Error happened while getting workout: %s\n", getWorkoutError)
+		ctx.JSON(
+			http.StatusNotFound,
+			gin.H{
+				"message": "Workout not found",
+			},
+		)
+		return
+	default:
+		fmt.Printf("Error happened while getting workout: %s\n", getWorkoutError)
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
 		return
 	}
 

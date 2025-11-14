@@ -2,12 +2,14 @@
 SELECT
     w.id,
     w.club_id,
+    c.name as club_name,
     w.start_date,
     w.end_date,
     w.cancelled,
     w.created_at,
     w.updated_at
 FROM workouts w
+JOIN clubs c ON w.club_id = c.id
 WHERE w.id = @id AND w.is_deleted = false
 LIMIT 1;
 
@@ -15,12 +17,14 @@ LIMIT 1;
 SELECT
     w.id,
     w.club_id,
+    c.name as club_name,
     w.start_date,
     w.end_date,
     w.cancelled,
     w.created_at,
     w.updated_at
 FROM workouts w
+JOIN clubs c ON w.club_id = c.id
 WHERE w.club_id = sqlc.narg('club_id') AND w.is_deleted = false
 ORDER BY w.start_date
 LIMIT sqlc.narg('limit')

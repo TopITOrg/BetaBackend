@@ -83,24 +83,17 @@ func GetWorkoutsByClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 		return
 	}
 
-	response := get_workout.GetWorkoutsByClubResponse{
-		Workouts: make([]get_workout.GetWorkoutByIDResponse, 0),
-	}
-
-	for _, dbWorkout := range workouts {
-		var workout get_workout.GetWorkoutByIDResponse
-		responseMappingError := mapper.Mapper{}.Map(&workout, dbWorkout)
-		if responseMappingError != nil {
-			fmt.Printf("Error happened while forming a response: %s\n", responseMappingError)
-			ctx.JSON(
-				http.StatusInternalServerError,
-				gin.H{
-					"message": "Something unusual happened",
-				},
-			)
-			return
-		}
-		response.Workouts = append(response.Workouts, workout)
+	response := get_workout.GetWorkoutsByClubResponse{}
+	mapperMap := mapper.Mapper{}
+	if err := mapperMap.Map(&response.Workouts, workouts); err != nil {
+		fmt.Printf("Error happened while forming a response: %s\n", err)
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
+		return
 	}
 
 	ctx.JSON(http.StatusOK, response)

@@ -22,7 +22,7 @@ type CheckUserClubMemberParams struct {
 	UserID int64
 }
 
-	func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error) {
+func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error) {
 	row := q.db.QueryRow(ctx, checkUserClubMember, arg.ClubID, arg.UserID)
 	var is_member bool
 	err := row.Scan(&is_member)
@@ -52,12 +52,14 @@ const getWorkoutByID = `-- name: GetWorkoutByID :one
 SELECT
     w.id,
     w.club_id,
+    c.name as club_name,
     w.start_date,
     w.end_date,
     w.cancelled,
     w.created_at,
     w.updated_at
 FROM workouts w
+JOIN clubs c ON w.club_id = c.id
 WHERE w.id = $1 AND w.is_deleted = false
 LIMIT 1
 `
@@ -65,6 +67,7 @@ LIMIT 1
 type GetWorkoutByIDRow struct {
 	ID        int64
 	ClubID    int64
+	ClubName  string
 	StartDate time.Time
 	EndDate   time.Time
 	Cancelled bool
@@ -78,6 +81,7 @@ func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDR
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
+		&i.ClubName,
 		&i.StartDate,
 		&i.EndDate,
 		&i.Cancelled,
@@ -91,12 +95,14 @@ const getWorkoutsByClubID = `-- name: GetWorkoutsByClubID :many
 SELECT
     w.id,
     w.club_id,
+    c.name as club_name,
     w.start_date,
     w.end_date,
     w.cancelled,
     w.created_at,
     w.updated_at
 FROM workouts w
+JOIN clubs c ON w.club_id = c.id
 WHERE w.club_id = $1 AND w.is_deleted = false
 ORDER BY w.start_date
 LIMIT $3
@@ -112,6 +118,7 @@ type GetWorkoutsByClubIDParams struct {
 type GetWorkoutsByClubIDRow struct {
 	ID        int64
 	ClubID    int64
+	ClubName  string
 	StartDate time.Time
 	EndDate   time.Time
 	Cancelled bool
@@ -125,12 +132,13 @@ func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClub
 		return nil, err
 	}
 	defer rows.Close()
-	var items []GetWorkoutsByClubIDRow
+	items := []GetWorkoutsByClubIDRow{}
 	for rows.Next() {
 		var i GetWorkoutsByClubIDRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.ClubID,
+			&i.ClubName,
 			&i.StartDate,
 			&i.EndDate,
 			&i.Cancelled,
