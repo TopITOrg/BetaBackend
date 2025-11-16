@@ -1,7 +1,8 @@
 -- +goose Up
 -- +goose StatementBegin
-create table club_join_requests (
-    id         bigserial    primary key,
+create table club_join_requests
+(
+    id         bigserial primary key,
     club_id    bigint       not null,
     user_id    bigint       not null,
     status     varchar(128) not null,
@@ -12,7 +13,7 @@ create table club_join_requests (
     constraint fk_user foreign key (user_id) references users (id) on delete restrict
 );
 create unique index club_join_requests_uk
-    on club_join_requests (club_id, user_id);
+    on club_join_requests (club_id, user_id)
     where club_join_requests.is_deleted = false;
 -- +goose StatementEnd
 

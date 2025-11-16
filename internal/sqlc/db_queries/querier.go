@@ -9,9 +9,14 @@ import (
 )
 
 type Querier interface {
+	CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error)
+	CheckUserClubTrainer(ctx context.Context, arg CheckUserClubTrainerParams) (bool, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
+	GetUserClub(ctx context.Context, userID int64) (int64, error)
+	GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error)
+	GetWorkoutsByUserID(ctx context.Context, arg GetWorkoutsByUserIDParams) ([]GetWorkoutsByUserIDRow, error)
 }
 
 var _ Querier = (*Queries)(nil)
