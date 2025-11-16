@@ -1,7 +1,9 @@
 package shared
 
+type ClubJoinRequestStatus string
+
 const (
-	Submitted = "Submitted"
-	Rejected  = "Rejected"
-	Accepted  = "Accepted"
+	Submitted ClubJoinRequestStatus = "Submitted"
+	Rejected                        = "Rejected"
+	Accepted                        = "Accepted"
 )

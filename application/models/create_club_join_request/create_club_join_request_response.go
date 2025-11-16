@@ -1,15 +1,17 @@
 package create_club_join_request
 
-import "github.com/jackc/pgx/v5/pgtype"
+import (
+	"sport_platform/application/models/shared"
+	"time"
+)
 
 type CreateClubJoinRequestResponse struct {
-	ID        int64
-	ClubID    int64
-	ClubName  *string
-	UserID    int64
-	UserName  *string
-	Status    string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
-	IsDeleted bool
+	ID        int64                        `json:"id"`
+	ClubID    int64                        `json:"club_id"`
+	ClubName  string                       `json:"club_name,omitempty"`
+	UserID    int64                        `json:"user_id"`
+	UserName  string                       `json:"user_name,omitempty"`
+	Status    shared.ClubJoinRequestStatus `json:"status"`
+	CreatedAt time.Time                    `json:"created_at"`
+	UpdatedAt time.Time                    `json:"updated_at"`
 }

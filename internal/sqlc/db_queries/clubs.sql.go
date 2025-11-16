@@ -7,9 +7,19 @@ package db_queries
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
+	"time"
 )
+
+const checkExistsClID = `-- name: CheckExistsClID :one
+SELECT COUNT(*) FROM clubs WHERE id = $1
+`
+
+func (q *Queries) CheckExistsClID(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistsClID, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
 
 const checkExistsClName = `-- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = $1
@@ -17,6 +27,22 @@ SELECT COUNT(*) FROM clubs WHERE name = $1
 
 func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
 	row := q.db.QueryRow(ctx, checkExistsClName, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkExistsClubJoinRequest = `-- name: CheckExistsClubJoinRequest :one
+SELECT COUNT(*) FROM club_join_requests WHERE club_id = $1 AND user_id = $2
+`
+
+type CheckExistsClubJoinRequestParams struct {
+	ClubID int64
+	UserID int64
+}
+
+func (q *Queries) CheckExistsClubJoinRequest(ctx context.Context, arg CheckExistsClubJoinRequestParams) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistsClubJoinRequest, arg.ClubID, arg.UserID)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -81,8 +107,8 @@ type CreateClubRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 	IsDeleted              bool
 }
 
@@ -135,8 +161,8 @@ SELECT
     icjr.updated_at,
     icjr.is_deleted
 FROM inserted_club_join_request icjr
-         LEFT JOIN users on icjr.user_id = users.id AND users.is_deleted = false
-         LEFT JOIN clubs on icjr.club_id = clubs.id and clubs.is_deleted = false
+        JOIN users on icjr.user_id = users.id and users.is_deleted = false
+        JOIN clubs on icjr.club_id = clubs.id and clubs.is_deleted = false
     LIMIT 1
 `
 
@@ -149,12 +175,12 @@ type CreateClubJoinRequestParams struct {
 type CreateClubJoinRequestRow struct {
 	ID        int64
 	ClubID    int64
-	ClubName  *string
+	ClubName  string
 	UserID    int64
-	UserName  *string
+	UserName  string
 	Status    string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
