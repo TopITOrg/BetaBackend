@@ -45,10 +45,44 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	if !validation.ValidateEmailUniqueness(ctx, wrapper, request) ||
-		!validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request) ||
-		!validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request) {
-		return
+	emailOk, emailIsInternal := validation.ValidateEmailUniqueness(ctx, wrapper, request)
+	if !emailOk {
+		if emailIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this email already exists",
+			})
+		}
+	}
+	phoneOk, phoneIsInternal := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
+	if !phoneOk {
+		if phoneIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this phone number already exists",
+			})
+		}
+	}
+	snlOk, snlIsInternal := validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request)
+	if !snlOk {
+		if snlIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this social network link already exists",
+			})
+		}
 	}
 
 	user, userCreationError := wrapper.Db.Queries.CreateUser(ctx, createParams)
