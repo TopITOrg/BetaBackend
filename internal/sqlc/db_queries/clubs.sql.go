@@ -119,21 +119,6 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 	return i, err
 }
 
-const getTeacherByClubID = `-- name: GetTeacherByClubID :one
-SELECT
-    c.teacher_id
-FROM clubs c
-WHERE c.id = $1 AND c.is_deleted = false
-LIMIT 1
-`
-
-func (q *Queries) GetTeacherByClubID(ctx context.Context, id int64) (int64, error) {
-	row := q.db.QueryRow(ctx, getTeacherByClubID, id)
-	var teacher_id int64
-	err := row.Scan(&teacher_id)
-	return teacher_id, err
-}
-
 const updateClub = `-- name: UpdateClub :exec
 UPDATE clubs
 SET

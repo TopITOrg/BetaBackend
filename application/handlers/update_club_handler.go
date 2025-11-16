@@ -43,28 +43,22 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	teacherID, getClubError := wrapper.Db.Queries.GetTeacherByClubID(ctx, request.ID)
-	if getClubError != nil {
+	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
+	switch {
+	case getClubError == nil:
+
+	case errors.Is(getClubError, sql.ErrNoRows):
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
-		if errors.Is(getClubError, sql.ErrNoRows) {
-			ctx.JSON(
-				http.StatusNotFound,
-				gin.H{
-					"message": "No such club",
-				},
-			)
-			return
-		}
-		ctx.JSON(
-			http.StatusInternalServerError,
-			gin.H{
-				"message": "Something unusual happened",
-			},
-		)
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No such club"})
+		return
+
+	default:
+		fmt.Printf("Error happened while getting club: %s\n", getClubError)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Something unusual happened"})
 		return
 	}
 
-	authErr := checkUpdAuth(userClaims, teacherID)
+	authErr := checkUpdAuth(userClaims, club.TeacherID)
 	if authErr != "" {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
@@ -130,11 +124,11 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 func checkUpdAuth(userClaims claims.UserClaims, teacherID int64) string {
 
-	if userClaims.Role == shared.Admin {
+	if shared.UserRole(userClaims.Role) == shared.Admin {
 		return ""
 	}
 
-	if userClaims.Role == shared.Teacher {
+	if shared.UserRole(userClaims.Role) == shared.Teacher {
 		if userClaims.ID == teacherID {
 			return ""
 		}
