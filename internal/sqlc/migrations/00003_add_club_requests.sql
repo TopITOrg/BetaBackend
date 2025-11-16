@@ -12,7 +12,7 @@ create table club_join_requests (
     constraint fk_user foreign key (user_id) references users (id) on delete restrict
 );
 create unique index club_join_requests_uk
-    on club_join_requests (club_id, user_id);
+    on club_join_requests (club_id, user_id)
     where club_join_requests.is_deleted = false;
 -- +goose StatementEnd
 
