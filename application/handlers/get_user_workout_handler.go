@@ -64,11 +64,11 @@ func GetWorkoutsByUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 		Cancelled:   request.Cancelled,
 	}
 
-	workouts, err := wrapper.Db.Queries.GetWorkoutsByUserID(ctx, params)
-	if err != nil {
-		fmt.Printf("Error happened while getting user workouts: %s\n", err)
+	workouts, GetWorkoutsErr := wrapper.Db.Queries.GetWorkoutsByUserID(ctx, params)
+	if GetWorkoutsErr != nil {
+		fmt.Printf("Error happened while getting user workouts: %s\n", GetWorkoutsErr)
 		switch {
-		case errors.Is(err, sql.ErrNoRows):
+		case errors.Is(GetWorkoutsErr, sql.ErrNoRows):
 			ctx.JSON(
 				http.StatusNotFound,
 				gin.H{
