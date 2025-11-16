@@ -44,27 +44,31 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 
 	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ID)
-	switch {
-	case getClubError == nil:
+	if getClubError != nil {
+		switch {
+		case errors.Is(getClubError, sql.ErrNoRows):
+			fmt.Printf("Error happened while getting club: %s\n", getClubError)
+			ctx.JSON(http.StatusNotFound, gin.H{
+				"message": "No such club",
+			})
+			return
 
-	case errors.Is(getClubError, sql.ErrNoRows):
-		fmt.Printf("Error happened while getting club: %s\n", getClubError)
-		ctx.JSON(http.StatusNotFound, gin.H{"message": "No such club"})
-		return
-
-	default:
-		fmt.Printf("Error happened while getting club: %s\n", getClubError)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Something unusual happened"})
-		return
+		default:
+			fmt.Printf("Error happened while getting club: %s\n", getClubError)
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Something unusual happened",
+			})
+			return
+		}
 	}
 
 	authErr := checkUpdAuth(userClaims, club.TeacherID)
-	if authErr != "" {
+	if authErr != nil {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
 			http.StatusForbidden,
 			gin.H{
-				"message": authErr,
+				"message": authErr.Error(),
 			})
 		return
 	}
@@ -122,17 +126,18 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 }
 
-func checkUpdAuth(userClaims claims.UserClaims, teacherID int64) string {
+func checkUpdAuth(userClaims claims.UserClaims, teacherID int64) error {
+	role := shared.UserRole(userClaims.Role)
 
-	if shared.UserRole(userClaims.Role) == shared.Admin {
-		return ""
-	}
-
-	if shared.UserRole(userClaims.Role) == shared.Teacher {
+	switch role {
+	case shared.Admin:
+		return nil
+	case shared.Teacher:
 		if userClaims.ID == teacherID {
-			return ""
+			return nil
 		}
-		return "You can only update clubs you own"
+		return errors.New("You can only update clubs you own")
+	default:
+		return errors.New("You don't have permissions to update this club")
 	}
-	return "You don't have permissions to update this club"
 }
