@@ -56,7 +56,7 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	authErr := checkDelAuth(userClaims, club.ID)
+	authErr := checkDelAuth(userClaims, club.TeacherID)
 	if authErr != nil {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
