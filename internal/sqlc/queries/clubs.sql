@@ -34,10 +34,3 @@ FROM clubs c
         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
-
--- name: GetTeacherByClubID :one
-SELECT
-    c.teacher_id
-FROM clubs c
-WHERE c.id = @id AND c.is_deleted = false
-LIMIT 1;
