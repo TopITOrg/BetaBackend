@@ -26,10 +26,3 @@ WHERE c.id = @id AND c.is_deleted = false
 UPDATE clubs
 SET is_deleted = true, updated_at = now()
 WHERE id = @id AND is_deleted = false;
-
--- name: GetTeacherByClubID :one
-SELECT
-    c.teacher_id
-FROM clubs c
-WHERE c.id = @id AND c.is_deleted = false
-    LIMIT 1;

@@ -34,34 +34,35 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		})
 		return
 	}
-	teacherID, getClubError := wrapper.Db.Queries.GetTeacherByClubID(ctx, request.ClubID)
+	club, getClubError := wrapper.Db.Queries.GetClubByID(ctx, request.ClubID)
 	if getClubError != nil {
 		fmt.Printf("Error happened while getting club: %s\n", getClubError)
-		if errors.Is(getClubError, sql.ErrNoRows) {
+		switch {
+		case errors.Is(getClubError, sql.ErrNoRows):
 			ctx.JSON(
 				http.StatusNotFound,
 				gin.H{
 					"message": "No such club",
 				},
 			)
-			return
+		default:
+			ctx.JSON(
+				http.StatusInternalServerError,
+				gin.H{
+					"message": "Something unusual happened",
+				},
+			)
 		}
-		ctx.JSON(
-			http.StatusInternalServerError,
-			gin.H{
-				"message": "Something unusual happened",
-			},
-		)
 		return
 	}
 
-	authErr := checkDelAuth(userClaims, teacherID)
-	if authErr != "" {
+	authErr := checkDelAuth(userClaims, club.ID)
+	if authErr != nil {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
 			http.StatusForbidden,
 			gin.H{
-				"message": authErr,
+				"message": authErr.Error(),
 			})
 		return
 	}
@@ -88,17 +89,18 @@ func DeleteClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 }
 
-func checkDelAuth(userClaims claims.UserClaims, teacherID int64) string {
+func checkDelAuth(userClaims claims.UserClaims, teacherID int64) error {
+	role := shared.UserRole(userClaims.Role)
 
-	if userClaims.Role == shared.Admin {
-		return ""
-	}
-
-	if userClaims.Role == shared.Teacher {
+	switch role {
+	case shared.Admin:
+		return nil
+	case shared.Teacher:
 		if userClaims.ID == teacherID {
-			return ""
+			return nil
 		}
-		return "You can only delete clubs you own"
+		return errors.New("You can only delete clubs you own")
+	default:
+		return errors.New("You don't have permissions to delete this club")
 	}
-	return "You don't have permissions to delete this club"
 }
