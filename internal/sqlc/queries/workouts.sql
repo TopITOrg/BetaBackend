@@ -9,9 +9,10 @@ SELECT
     w.created_at,
     w.updated_at
 FROM workouts w
-JOIN clubs c ON w.club_id = c.id
-WHERE w.id = @id AND w.is_deleted = false
+         JOIN clubs c ON w.club_id = c.id
+WHERE w.id = $1 AND w.is_deleted = false
 LIMIT 1;
+
 
 -- name: GetWorkoutsByClubID :many
 SELECT
@@ -24,11 +25,16 @@ SELECT
     w.created_at,
     w.updated_at
 FROM workouts w
-JOIN clubs c ON w.club_id = c.id
-WHERE w.club_id = sqlc.narg('club_id') AND w.is_deleted = false
+         JOIN clubs c ON w.club_id = c.id
+WHERE w.club_id = @club_id
+  AND w.is_deleted = false
+  AND (sqlc.narg('date_from')::timestamptz IS NULL OR w.start_date >= sqlc.narg('date_from'))
+  AND (sqlc.narg('date_to')::timestamptz IS NULL OR w.start_date <= sqlc.narg('date_to'))
+  AND (sqlc.narg('cancelled')::boolean IS NULL OR w.cancelled = sqlc.narg('cancelled'))
 ORDER BY w.start_date
-LIMIT sqlc.narg('limit')
-    OFFSET sqlc.narg('offset');
+LIMIT sqlc.narg('limit_value')
+    OFFSET sqlc.narg('offset_value');
+
 
 -- name: CheckUserClubTrainer :one
 SELECT EXISTS(

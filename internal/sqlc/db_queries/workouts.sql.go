@@ -59,7 +59,7 @@ SELECT
     w.created_at,
     w.updated_at
 FROM workouts w
-JOIN clubs c ON w.club_id = c.id
+         JOIN clubs c ON w.club_id = c.id
 WHERE w.id = $1 AND w.is_deleted = false
 LIMIT 1
 `
@@ -102,17 +102,24 @@ SELECT
     w.created_at,
     w.updated_at
 FROM workouts w
-JOIN clubs c ON w.club_id = c.id
-WHERE w.club_id = $1 AND w.is_deleted = false
+         JOIN clubs c ON w.club_id = c.id
+WHERE w.club_id = $1
+  AND w.is_deleted = false
+  AND ($2::timestamptz IS NULL OR w.start_date >= $2)
+  AND ($3::timestamptz IS NULL OR w.start_date <= $3)
+  AND ($4::boolean IS NULL OR w.cancelled = $4)
 ORDER BY w.start_date
-LIMIT $3
-    OFFSET $2
+LIMIT $6
+    OFFSET $5
 `
 
 type GetWorkoutsByClubIDParams struct {
-	ClubID *int64
-	Offset *int32
-	Limit  *int32
+	ClubID      int64
+	DateFrom    *time.Time
+	DateTo      *time.Time
+	Cancelled   *bool
+	OffsetValue *int32
+	LimitValue  *int32
 }
 
 type GetWorkoutsByClubIDRow struct {
@@ -127,7 +134,14 @@ type GetWorkoutsByClubIDRow struct {
 }
 
 func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error) {
-	rows, err := q.db.Query(ctx, getWorkoutsByClubID, arg.ClubID, arg.Offset, arg.Limit)
+	rows, err := q.db.Query(ctx, getWorkoutsByClubID,
+		arg.ClubID,
+		arg.DateFrom,
+		arg.DateTo,
+		arg.Cancelled,
+		arg.OffsetValue,
+		arg.LimitValue,
+	)
 	if err != nil {
 		return nil, err
 	}

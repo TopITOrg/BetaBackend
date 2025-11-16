@@ -39,10 +39,29 @@ func GetWorkoutsByClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 		return
 	}
 
+	accessCheck, checkErr := validation.CheckWorkoutAccess(ctx, wrapper, userClaims, request.ClubID)
+	if checkErr != nil {
+		fmt.Printf("Error checking workout access: %s\n", checkErr)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Error checking access rights",
+		})
+		return
+	}
+
+	if !accessCheck {
+		ctx.JSON(http.StatusForbidden, gin.H{
+			"message": "Access denied to this workout",
+		})
+		return
+	}
+
 	params := db_queries.GetWorkoutsByClubIDParams{
-		ClubID: &request.ClubID,
-		Offset: request.Offset,
-		Limit:  request.Limit,
+		ClubID:      request.ClubID,
+		OffsetValue: request.Offset,
+		LimitValue:  request.Limit,
+		DateFrom:    request.DateFrom,
+		DateTo:      request.DateTo,
+		Cancelled:   request.Cancelled,
 	}
 
 	workouts, checkErr := wrapper.Db.Queries.GetWorkoutsByClubID(ctx, params)
@@ -64,22 +83,6 @@ func GetWorkoutsByClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper
 				},
 			)
 		}
-		return
-	}
-
-	accessCheck, checkErr := validation.CheckWorkoutAccess(ctx, wrapper, userClaims, workouts[0].ClubID)
-	if checkErr != nil {
-		fmt.Printf("Error checking workout access: %s\n", checkErr)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Error checking access rights",
-		})
-		return
-	}
-
-	if !accessCheck {
-		ctx.JSON(http.StatusForbidden, gin.H{
-			"message": "Access denied to this workout",
-		})
 		return
 	}
 
