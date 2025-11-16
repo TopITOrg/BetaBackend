@@ -35,7 +35,6 @@ func GetClubsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 	clubs, getClubsError := wrapper.Db.Queries.GetClubs(ctx, dbRequest)
-	fmt.Println(clubs)
 	if getClubsError != nil {
 		fmt.Printf("Error happened while getting clubs: %s\n", getClubsError)
 		ctx.JSON(
@@ -47,20 +46,21 @@ func GetClubsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	var response []get_club.GetClubResponse
-	for _, dbClub := range clubs {
-		var club get_club.GetClubResponse
-		responseMappingError := mapper.Mapper{}.Map(&club, dbClub)
-		if responseMappingError != nil {
-			fmt.Printf("Error happened while forming a response: %s\n", responseMappingError)
-			ctx.JSON(
-				http.StatusInternalServerError,
-				gin.H{
-					"message": "Something unusual happened",
-				},
-			)
-		}
-		response = append(response, club)
+	var response get_club.GetClubsResponse
+	responseMappingError := mapper.Mapper{}.Map(&response, struct {
+		Clubs []db_queries.GetClubsRow
+	}{
+		Clubs: clubs,
+	})
+	if responseMappingError != nil {
+		fmt.Printf("Error happened while mapping a response: %s\n", responseMappingError)
+		ctx.JSON(
+			http.StatusInternalServerError,
+			gin.H{
+				"message": "Something unusual happened",
+			},
+		)
+		return
 	}
 
 	ctx.JSON(

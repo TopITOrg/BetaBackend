@@ -20,3 +20,8 @@ type GetClubResponse struct {
 	CreatedAt              time.Time `json:"created_at"`
 	UpdatedAt              time.Time `json:"updated_at"`
 }
+
+type GetClubsResponse struct {
+	Clubs []db_queries.GetClubsRow `json:"clubs"`
+}
+
