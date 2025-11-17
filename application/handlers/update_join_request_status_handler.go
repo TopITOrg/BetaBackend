@@ -1,13 +1,13 @@
 package handlers
 
 import (
-	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_club_join_request"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
@@ -44,12 +44,12 @@ func UpdateJoinRequestStatusHandler(ctx *gin.Context, wrapper *service_wrapper.W
 	}
 
 	authErr := checkUpdRights(userClaims)
-	if authErr != "" {
+	if authErr != nil {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
 			http.StatusForbidden,
 			gin.H{
-				"message": authErr,
+				"message": authErr.Error(),
 			})
 		return
 	}
@@ -67,7 +67,22 @@ func UpdateJoinRequestStatusHandler(ctx *gin.Context, wrapper *service_wrapper.W
 		})
 		return
 	}
-	updateError := wrapper.Db.Queries.UpdateClubJoinRequestStatus(ctx, updateParams)
+
+	doesClubJoinRequestExist, clubJoinRequestIsInternal := validation.ValidateClubJoinRequestExistsByID(ctx, wrapper, request)
+	if !doesClubJoinRequestExist {
+		if clubJoinRequestIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+		} else {
+			ctx.JSON(http.StatusNotFound, gin.H{
+				"message": "Club join request you are trying to update does not exist",
+			})
+		}
+		return
+	}
+
+	updatedClub, updateError := wrapper.Db.Queries.UpdateClubJoinRequestStatus(ctx, updateParams)
 	if updateError != nil {
 		fmt.Printf("Update error: %v\n", updateError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
@@ -76,23 +91,6 @@ func UpdateJoinRequestStatusHandler(ctx *gin.Context, wrapper *service_wrapper.W
 		return
 	}
 
-	updatedClub, updatedClubError := wrapper.Db.Queries.GetClubJoinRequest(ctx, request.ID)
-	if updatedClubError != nil {
-		fmt.Printf("Error getting a response: %v\n", updatedClubError)
-		if errors.Is(updatedClubError, sql.ErrNoRows) {
-			ctx.JSON(
-				http.StatusNotFound,
-				gin.H{
-					"message": "No club you're updating a join request for",
-				},
-			)
-			return
-		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Failed to update club join request",
-		})
-		return
-	}
 	var response update_club_join_request.UpdateClubJoinRequestResponse
 
 	mappingError := mapper.Mapper{}.Map(
@@ -116,10 +114,9 @@ func UpdateJoinRequestStatusHandler(ctx *gin.Context, wrapper *service_wrapper.W
 	)
 }
 
-func checkUpdRights(userClaims claims.UserClaims) string {
-
-	if userClaims.Role == shared.Admin || userClaims.Role == shared.Teacher {
-		return ""
+func checkUpdRights(userClaims claims.UserClaims) error {
+	if shared.UserRole(userClaims.Role) == shared.Admin || shared.UserRole(userClaims.Role) == shared.Teacher {
+		return nil
 	}
-	return "You don't have permissions to update club join requests"
+	return errors.New("You don't have permissions to update club join requests")
 }

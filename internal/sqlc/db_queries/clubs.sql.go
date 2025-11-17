@@ -7,8 +7,7 @@ package db_queries
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
+	"time"
 )
 
 const checkExistsClName = `-- name: CheckExistsClName :one
@@ -17,6 +16,17 @@ SELECT COUNT(*) FROM clubs WHERE name = $1
 
 func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
 	row := q.db.QueryRow(ctx, checkExistsClName, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkExistsClubJoinRequestByID = `-- name: CheckExistsClubJoinRequestByID :one
+SELECT COUNT(*) FROM club_join_requests WHERE id = $1
+`
+
+func (q *Queries) CheckExistsClubJoinRequestByID(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistsClubJoinRequestByID, id)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -81,8 +91,8 @@ type CreateClubRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 	IsDeleted              bool
 }
 
@@ -143,8 +153,8 @@ type GetClubJoinRequestRow struct {
 	UserID    int64
 	UserName  string
 	Status    string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -165,12 +175,29 @@ func (q *Queries) GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoin
 	return i, err
 }
 
-const updateClubJoinRequestStatus = `-- name: UpdateClubJoinRequestStatus :exec
-UPDATE club_join_requests
+const updateClubJoinRequestStatus = `-- name: UpdateClubJoinRequestStatus :one
+WITH updated_request AS (
+UPDATE club_join_requests AS cjr
 SET
     status = $1,
     updated_at = CURRENT_TIMESTAMP
-WHERE id = $2 AND is_deleted = false
+WHERE cjr.id = $2 AND cjr.is_deleted = false
+    RETURNING id, club_id, user_id, status, created_at, updated_at, is_deleted
+)
+SELECT
+    ur.id,
+    ur.club_id,
+    clubs.name as club_name,
+    ur.user_id,
+    users.full_name as user_name,
+    ur.status,
+    ur.created_at,
+    ur.updated_at,
+    ur.is_deleted
+FROM updated_request ur
+         INNER JOIN users ON ur.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON ur.club_id = clubs.id AND clubs.is_deleted = false
+    LIMIT 1
 `
 
 type UpdateClubJoinRequestStatusParams struct {
@@ -178,7 +205,31 @@ type UpdateClubJoinRequestStatusParams struct {
 	ID     int64
 }
 
-func (q *Queries) UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) error {
-	_, err := q.db.Exec(ctx, updateClubJoinRequestStatus, arg.Status, arg.ID)
-	return err
+type UpdateClubJoinRequestStatusRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	UserID    int64
+	UserName  string
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	IsDeleted bool
+}
+
+func (q *Queries) UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) (UpdateClubJoinRequestStatusRow, error) {
+	row := q.db.QueryRow(ctx, updateClubJoinRequestStatus, arg.Status, arg.ID)
+	var i UpdateClubJoinRequestStatusRow
+	err := row.Scan(
+		&i.ID,
+		&i.ClubID,
+		&i.ClubName,
+		&i.UserID,
+		&i.UserName,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
 }
