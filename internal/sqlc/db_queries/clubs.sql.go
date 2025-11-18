@@ -116,3 +116,91 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 	)
 	return i, err
 }
+
+const getClubJoinRequests = `-- name: GetClubJoinRequests :many
+SELECT
+    cjr.id,
+    cjr.club_id,
+    clubs.name as club_name,
+    cjr.user_id,
+    users.full_name as user_name,
+    cjr.status,
+    cjr.created_at,
+    cjr.updated_at
+FROM club_join_requests cjr
+         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+WHERE cjr.is_deleted = false AND
+    (
+        cjr.id = $1 OR
+        cjr.club_id = $2 OR
+        cjr.user_id = $3 OR
+        ($1 = 0 AND $2 = 0 AND $3 = 0)
+    ) AND
+    ((clubs.name LIKE '%' || $4 || '%' OR $4 IS NULL) AND
+    (users.full_name LIKE '%' || $5 || '%' or $5 IS NULL) AND
+    (cjr.status LIKE '%' || $6 || '%' or $6 IS NULL))
+    ORDER BY cjr.id
+    LIMIT $8
+    OFFSET $7
+`
+
+type GetClubJoinRequestsParams struct {
+	ID       int64
+	ClubID   int64
+	UserID   int64
+	ClubName *string
+	UserName *string
+	Status   *string
+	Offset   *int32
+	Limit    *int32
+}
+
+type GetClubJoinRequestsRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	UserID    int64
+	UserName  string
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (q *Queries) GetClubJoinRequests(ctx context.Context, arg GetClubJoinRequestsParams) ([]GetClubJoinRequestsRow, error) {
+	rows, err := q.db.Query(ctx, getClubJoinRequests,
+		arg.ID,
+		arg.ClubID,
+		arg.UserID,
+		arg.ClubName,
+		arg.UserName,
+		arg.Status,
+		arg.Offset,
+		arg.Limit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetClubJoinRequestsRow{}
+	for rows.Next() {
+		var i GetClubJoinRequestsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ClubID,
+			&i.ClubName,
+			&i.UserID,
+			&i.UserName,
+			&i.Status,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
