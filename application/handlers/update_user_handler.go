@@ -95,7 +95,7 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if !emailOk || !phoneOk || !snlOk {
 		fmt.Printf("You can't update this user\n")
 		ctx.JSON(http.StatusForbidden, gin.H{
-			"message": "You can't update this user",
+			"message": "Invalid data passed",
 		})
 	}
 
