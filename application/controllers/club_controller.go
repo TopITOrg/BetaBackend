@@ -11,5 +11,7 @@ func ClubController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup := engine.Group("/clubs")
 	routerGroup.DELETE("/delete/:id", func(context *gin.Context) {
 		handlers.DeleteClubHandler(context, wrapper)
+	routerGroup.POST("/create", func(context *gin.Context) {
+		handlers.CreateClubHandler(context, wrapper)
 	})
 }
