@@ -9,9 +9,12 @@ import (
 )
 
 type Querier interface {
+	CheckUExistByEmail(ctx context.Context, email string) (int64, error)
+	CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error)
+	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
 	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
-	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
 }
