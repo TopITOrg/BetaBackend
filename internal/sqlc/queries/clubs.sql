@@ -15,6 +15,7 @@ SELECT
     c.created_at,
     c.updated_at,
     c.is_deleted
+    FROM clubs c
     JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
     JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
     JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
@@ -61,9 +62,6 @@ FROM inserted_club ic
 
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
-WHERE c.id = @id AND c.is_deleted = false
-    LIMIT 1;
-
 
 -- name: GetClubs :many
 SELECT
@@ -93,4 +91,4 @@ WHERE clubs.is_deleted = false AND
     (education_levels.name LIKE '%' || @education_level || '%' or @education_level IS NULL)
 ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
-OFFSET sqlc.narg('offset')
+OFFSET sqlc.narg('offset');

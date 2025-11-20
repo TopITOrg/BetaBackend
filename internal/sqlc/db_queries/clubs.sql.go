@@ -8,7 +8,116 @@ package db_queries
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const checkExistsClName = `-- name: CheckExistsClName :one
+SELECT COUNT(*) FROM clubs WHERE name = $1
+`
+
+func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
+	row := q.db.QueryRow(ctx, checkExistsClName, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const createClub = `-- name: CreateClub :one
+WITH inserted_club AS (
+INSERT INTO clubs (
+    name, description, sport_type_id, teacher_id, total_places,
+    place, education_level_id, required_workout_per_week
+)
+VALUES (
+    $1, $2, $3, $4, $5,
+    $6, $7, $8
+    )
+    RETURNING id, name, description, sport_type_id, teacher_id, total_places, place, education_level_id, required_workout_per_week, created_at, updated_at, is_deleted
+    )
+SELECT
+    ic.id,
+    ic.name,
+    ic.description,
+    ic.sport_type_id,
+    sport_types.name::text as sport_type,
+    ic.teacher_id,
+    users.full_name::text as teacher,
+    ic.total_places,
+    ic.place,
+    ic.education_level_id,
+    education_levels.name::text as education_level,
+    ic.required_workout_per_week,
+    ic.created_at,
+    ic.updated_at,
+    ic.is_deleted
+FROM inserted_club ic
+         LEFT JOIN users on ic.teacher_id = users.id AND users.is_deleted = false
+         LEFT JOIN sport_types on ic.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         LEFT JOIN education_levels on ic.education_level_id = education_levels.id and education_levels.is_deleted = false
+    LIMIT 1
+`
+
+type CreateClubParams struct {
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	TeacherID              int64
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	RequiredWorkoutPerWeek int32
+}
+
+type CreateClubRow struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	SportType              string
+	TeacherID              int64
+	Teacher                string
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	EducationLevel         string
+	RequiredWorkoutPerWeek int32
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
+	IsDeleted              bool
+}
+
+func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error) {
+	row := q.db.QueryRow(ctx, createClub,
+		arg.Name,
+		arg.Description,
+		arg.SportTypeID,
+		arg.TeacherID,
+		arg.TotalPlaces,
+		arg.Place,
+		arg.EducationLevelID,
+		arg.RequiredWorkoutPerWeek,
+	)
+	var i CreateClubRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Description,
+		&i.SportTypeID,
+		&i.SportType,
+		&i.TeacherID,
+		&i.Teacher,
+		&i.TotalPlaces,
+		&i.Place,
+		&i.EducationLevelID,
+		&i.EducationLevel,
+		&i.RequiredWorkoutPerWeek,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}
 
 const getClubByID = `-- name: GetClubByID :one
 SELECT
@@ -27,10 +136,10 @@ SELECT
     c.created_at,
     c.updated_at,
     c.is_deleted
-FROM clubs c
-         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
-         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+    FROM clubs c
+    JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+    JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+    JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
 WHERE c.id = $1 AND c.is_deleted = false
     LIMIT 1
 `
@@ -103,7 +212,7 @@ WHERE clubs.is_deleted = false AND
     (users.full_name LIKE '%' || $4 || '%' or $4 IS NULL) AND
     (education_levels.name LIKE '%' || $5 || '%' or $5 IS NULL)
 ORDER BY clubs.id
-LIMIT $7
+    LIMIT $7
 OFFSET $6
 `
 
@@ -130,8 +239,8 @@ type GetClubsRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
 }
 
 func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error) {
@@ -186,111 +295,4 @@ WHERE id = $1 AND is_deleted = false
 func (q *Queries) SDeleteClub(ctx context.Context, id int64) error {
 	_, err := q.db.Exec(ctx, sDeleteClub, id)
 	return err
-}
-
-const checkExistsClName = `-- name: CheckExistsClName :one
-SELECT COUNT(*) FROM clubs WHERE name = $1
-`
-
-func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
-	row := q.db.QueryRow(ctx, checkExistsClName, name)
-	var count int64
-	err := row.Scan(&count)
-	return count, err
-}
-
-const createClub = `-- name: CreateClub :one
-WITH inserted_club AS (
-    INSERT INTO clubs (
-        name, description, sport_type_id, teacher_id, total_places,
-        place, education_level_id, required_workout_per_week
-    )
-    VALUES (
-        $1, $2, $3, $4, $5,
-        $6, $7, $8
-    )
-    RETURNING id, name, description, sport_type_id, teacher_id, total_places, place, education_level_id, required_workout_per_week, created_at, updated_at, is_deleted
-)
-SELECT
-    ic.id,
-    ic.name,
-    ic.description,
-    ic.sport_type_id,
-    sport_types.name::text as sport_type,
-    ic.teacher_id,
-    users.full_name::text as teacher,
-    ic.total_places,
-    ic.place,
-    ic.education_level_id,
-    education_levels.name::text as education_level,
-    ic.required_workout_per_week,
-    ic.created_at,
-    ic.updated_at,
-    ic.is_deleted
-FROM inserted_club ic
-         LEFT JOIN users on ic.teacher_id = users.id AND users.is_deleted = false
-         LEFT JOIN sport_types on ic.sport_type_id = sport_types.id and sport_types.is_deleted = false
-         LEFT JOIN education_levels on ic.education_level_id = education_levels.id and education_levels.is_deleted = false
-LIMIT 1
-`
-
-type CreateClubParams struct {
-	Name                   string
-	Description            string
-	SportTypeID            int64
-	TeacherID              int64
-	TotalPlaces            *int32
-	Place                  string
-	EducationLevelID       int64
-	RequiredWorkoutPerWeek int32
-}
-
-type CreateClubRow struct {
-	ID                     int64
-	Name                   string
-	Description            string
-	SportTypeID            int64
-	SportType              string
-	TeacherID              int64
-	Teacher                string
-	TotalPlaces            *int32
-	Place                  string
-	EducationLevelID       int64
-	EducationLevel         string
-	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
-	IsDeleted              bool
-}
-
-func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error) {
-	row := q.db.QueryRow(ctx, createClub,
-		arg.Name,
-		arg.Description,
-		arg.SportTypeID,
-		arg.TeacherID,
-		arg.TotalPlaces,
-		arg.Place,
-		arg.EducationLevelID,
-		arg.RequiredWorkoutPerWeek,
-	)
-	var i CreateClubRow
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Description,
-		&i.SportTypeID,
-		&i.SportType,
-		&i.TeacherID,
-		&i.Teacher,
-		&i.TotalPlaces,
-		&i.Place,
-		&i.EducationLevelID,
-		&i.EducationLevel,
-		&i.RequiredWorkoutPerWeek,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.IsDeleted,
-	)
-	return i, err
 }

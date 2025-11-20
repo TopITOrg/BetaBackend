@@ -1,7 +1,6 @@
 package get_club
 
 import (
-	"sport_platform/internal/sqlc/db_queries"
 	"time"
 )
 
@@ -20,8 +19,4 @@ type GetClubResponse struct {
 	RequiredWorkoutPerWeek int32     `json:"required_workout_per_week"`
 	CreatedAt              time.Time `json:"created_at"`
 	UpdatedAt              time.Time `json:"updated_at"`
-}
-
-type GetClubsResponse struct {
-	Clubs []db_queries.GetClubsRow `json:"clubs"`
 }
