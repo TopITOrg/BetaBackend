@@ -10,6 +10,83 @@ import (
 	"time"
 )
 
+const getClubByID = `-- name: GetClubByID :one
+SELECT
+    c.id,
+    c.name,
+    c.description,
+    c.sport_type_id,
+    sport_types.name::text as sport_type,
+    c.teacher_id,
+    users.full_name::text as teacher,
+    c.total_places,
+    c.place,
+    c.education_level_id,
+    education_levels.name::text as education_level,
+    c.required_workout_per_week,
+    c.created_at,
+    c.updated_at,
+    c.is_deleted
+FROM clubs c
+         JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE c.id = $1 AND c.is_deleted = false
+    LIMIT 1
+`
+
+type GetClubByIDRow struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	SportType              string
+	TeacherID              int64
+	Teacher                string
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	EducationLevel         string
+	RequiredWorkoutPerWeek int32
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
+	IsDeleted              bool
+}
+
+func (q *Queries) GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error) {
+	row := q.db.QueryRow(ctx, getClubByID, id)
+	var i GetClubByIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Description,
+		&i.SportTypeID,
+		&i.SportType,
+		&i.TeacherID,
+		&i.Teacher,
+		&i.TotalPlaces,
+		&i.Place,
+		&i.EducationLevelID,
+		&i.EducationLevel,
+		&i.RequiredWorkoutPerWeek,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}
+
+const sDeleteClub = `-- name: SDeleteClub :exec
+UPDATE clubs
+SET is_deleted = true, updated_at = now()
+WHERE id = $1 AND is_deleted = false
+`
+
+func (q *Queries) SDeleteClub(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, sDeleteClub, id)
+	return err
+}
+
 const checkExistsClName = `-- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = $1
 `

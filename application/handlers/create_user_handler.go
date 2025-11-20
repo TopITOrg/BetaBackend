@@ -6,6 +6,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/create_user"
 	"sport_platform/application/models/shared"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -17,7 +18,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request create_user.CreateUserRequest
 	if err := ctx.ShouldBind(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": fmt.Sprintf("can't parse query as error happend: %s", err),
+			"message": fmt.Sprintf("can't parse query as error happened: %s\n", err),
 		})
 		return
 	}
@@ -37,17 +38,57 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if paramsMappingError != nil {
-		fmt.Println(paramsMappingError)
+		fmt.Printf("error happened while mapping params: %s\n", paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
 		return
 	}
 
-	user, err := wrapper.Db.Queries.CreateUser(ctx, createParams)
+	emailOk, emailIsInternal := validation.ValidateEmailUniqueness(ctx, wrapper, request)
+	if !emailOk {
+		if emailIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this email already exists",
+			})
+		}
+	}
+	phoneOk, phoneIsInternal := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
+	if !phoneOk {
+		if phoneIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this phone number already exists",
+			})
+		}
+	}
+	snlOk, snlIsInternal := validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request)
+	if !snlOk {
+		if snlIsInternal {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"message": "Unknown error",
+			})
+			return
+		} else {
+			ctx.JSON(http.StatusConflict, gin.H{
+				"message": "User with this social network link already exists",
+			})
+		}
+	}
 
-	if err != nil {
-		fmt.Println(err)
+	user, userCreationError := wrapper.Db.Queries.CreateUser(ctx, createParams)
+
+	if userCreationError != nil {
+		fmt.Printf("error happened while creating user: %s\n", userCreationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -58,7 +99,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	claimsMappingError := mapper.Mapper{}.Map(&userClaims, user)
 	if claimsMappingError != nil {
-		fmt.Println(claimsMappingError)
+		fmt.Printf("error happened while mapping user claims: %s\n", claimsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -67,7 +108,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	accessToken, refreshToken, tokenGenerationError := wrapper.JwtHandler.GenerateJwtPair(userClaims, fmt.Sprintf("%d", user.ID))
 	if tokenGenerationError != nil {
-		fmt.Println(claimsMappingError)
+		fmt.Printf("error happened while generating JWT tokens %s\n", tokenGenerationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -89,7 +130,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if responseMappingError != nil {
-		fmt.Println(responseMappingError)
+		fmt.Printf("error happened while mapping a response: %s\n", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
