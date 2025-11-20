@@ -100,19 +100,21 @@ WHERE clubs.is_deleted = false AND
     (clubs.name LIKE '%' || $1 || '%' OR $1 IS NULL) AND
     (clubs.place LIKE '%' || $2 || '%' OR $2 IS NULL) AND
     (sport_types.name LIKE '%' || $3 || '%' or $3 IS NULL) AND
-    (users.full_name LIKE '%' || $4 || '%' or $4 IS NULL)
+    (users.full_name LIKE '%' || $4 || '%' or $4 IS NULL) AND
+    (education_levels.name LIKE '%' || $5 || '%' or $5 IS NULL)
 ORDER BY clubs.id
-LIMIT $6
-OFFSET $5
+LIMIT $7
+OFFSET $6
 `
 
 type GetClubsParams struct {
-	Name      *string
-	Place     *string
-	SportType *string
-	Teacher   *string
-	Offset    *int32
-	Limit     *int32
+	Name           *string
+	Place          *string
+	SportType      *string
+	Teacher        *string
+	EducationLevel *string
+	Offset         *int32
+	Limit          *int32
 }
 
 type GetClubsRow struct {
@@ -138,6 +140,7 @@ func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsR
 		arg.Place,
 		arg.SportType,
 		arg.Teacher,
+		arg.EducationLevel,
 		arg.Offset,
 		arg.Limit,
 	)
