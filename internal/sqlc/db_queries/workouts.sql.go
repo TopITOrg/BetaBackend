@@ -8,6 +8,8 @@ package db_queries
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const checkUserClubMember = `-- name: CheckUserClubMember :one
@@ -68,11 +70,11 @@ type GetWorkoutByIDRow struct {
 	ID        int64
 	ClubID    int64
 	ClubName  string
-	StartDate time.Time
-	EndDate   time.Time
+	StartDate pgtype.Timestamp
+	EndDate   pgtype.Timestamp
 	Cancelled bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
 }
 
 func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error) {
@@ -126,11 +128,11 @@ type GetWorkoutsByClubIDRow struct {
 	ID        int64
 	ClubID    int64
 	ClubName  string
-	StartDate time.Time
-	EndDate   time.Time
+	StartDate pgtype.Timestamp
+	EndDate   pgtype.Timestamp
 	Cancelled bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
 }
 
 func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error) {
