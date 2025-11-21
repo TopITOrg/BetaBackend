@@ -35,13 +35,6 @@ FROM clubs c
 WHERE c.id = @id AND c.is_deleted = false
     LIMIT 1;
 
--- name: GetTeacherByClubID :one
-SELECT
-    c.teacher_id
-FROM clubs c
-WHERE c.id = @id AND c.is_deleted = false
-LIMIT 1;
-
 -- name: SDeleteClub :exec
 UPDATE clubs
 SET is_deleted = true, updated_at = now()
@@ -112,3 +105,12 @@ WHERE clubs.is_deleted = false AND
 ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset');
+
+-- name: CheckTeacherIdExists :one
+SELECT COUNT(*) FROM users WHERE id = sqlc.narg('id');
+
+-- name: CheckEducationLevelIdExists :one
+SELECT COUNT(*) FROM education_levels WHERE id = sqlc.narg('id');
+
+-- name: CheckSportTypeIdExists :one
+SELECT COUNT(*) FROM sport_types WHERE id = sqlc.narg('id');

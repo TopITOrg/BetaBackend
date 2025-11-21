@@ -10,12 +10,45 @@ import (
 	"time"
 )
 
+const checkEducationLevelIdExists = `-- name: CheckEducationLevelIdExists :one
+SELECT COUNT(*) FROM education_levels WHERE id = $1
+`
+
+func (q *Queries) CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkEducationLevelIdExists, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const checkExistsClName = `-- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = $1
 `
 
 func (q *Queries) CheckExistsClName(ctx context.Context, name string) (int64, error) {
 	row := q.db.QueryRow(ctx, checkExistsClName, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkSportTypeIdExists = `-- name: CheckSportTypeIdExists :one
+SELECT COUNT(*) FROM sport_types WHERE id = $1
+`
+
+func (q *Queries) CheckSportTypeIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkSportTypeIdExists, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkTeacherIdExists = `-- name: CheckTeacherIdExists :one
+SELECT COUNT(*) FROM users WHERE id = $1
+`
+
+func (q *Queries) CheckTeacherIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkTeacherIdExists, id)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -282,21 +315,6 @@ func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsR
 		return nil, err
 	}
 	return items, nil
-}
-
-const getTeacherByClubID = `-- name: GetTeacherByClubID :one
-SELECT
-    c.teacher_id
-FROM clubs c
-WHERE c.id = $1 AND c.is_deleted = false
-LIMIT 1
-`
-
-func (q *Queries) GetTeacherByClubID(ctx context.Context, id int64) (int64, error) {
-	row := q.db.QueryRow(ctx, getTeacherByClubID, id)
-	var teacher_id int64
-	err := row.Scan(&teacher_id)
-	return teacher_id, err
 }
 
 const sDeleteClub = `-- name: SDeleteClub :exec

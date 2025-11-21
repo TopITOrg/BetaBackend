@@ -8,6 +8,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_club"
+	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
@@ -71,6 +72,52 @@ func UpdateClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 				"message": authErr.Error(),
 			})
 		return
+	}
+
+	if request.TeacherID != nil {
+		teacherIdOk, teacherIdIsInternal := validation.ValidateTeacherID(ctx, wrapper, request)
+		if !teacherIdOk {
+			if teacherIdIsInternal {
+				ctx.JSON(http.StatusInternalServerError, gin.H{
+					"message": "Unknown error",
+				})
+			} else {
+				ctx.JSON(http.StatusBadRequest, gin.H{
+					"message": "No such teacher ID",
+				})
+			}
+			return
+		}
+	}
+	if request.EducationLevelID != nil {
+		educationLevelIdOk, educationLevelIdIsInternal := validation.ValidateEducationLevelID(ctx, wrapper, request)
+		if !educationLevelIdOk {
+			if educationLevelIdIsInternal {
+				ctx.JSON(http.StatusInternalServerError, gin.H{
+					"message": "Unknown error",
+				})
+			} else {
+				ctx.JSON(http.StatusBadRequest, gin.H{
+					"message": "No such education level ID",
+				})
+			}
+			return
+		}
+	}
+	if request.SportTypeID != nil {
+		sportTypeIdOk, sportTypeIdIsInternal := validation.ValidateSportTypeID(ctx, wrapper, request)
+		if !sportTypeIdOk {
+			if sportTypeIdIsInternal {
+				ctx.JSON(http.StatusInternalServerError, gin.H{
+					"message": "Unknown error",
+				})
+			} else {
+				ctx.JSON(http.StatusConflict, gin.H{
+					"message": "No such sport type ID",
+				})
+			}
+			return
+		}
 	}
 
 	fmt.Printf("Updating club with ID: %d\n", request.ID)
