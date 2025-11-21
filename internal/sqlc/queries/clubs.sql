@@ -112,16 +112,3 @@ WHERE clubs.is_deleted = false AND
 ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset');
--- name: UpdateClub :exec
-UPDATE clubs
-SET
-    name = COALESCE(sqlc.narg('name'), name),
-    description = COALESCE(sqlc.narg('description'), description),
-    sport_type_id = COALESCE(sqlc.narg('sport_type_id'), sport_type_id),
-    teacher_id = COALESCE(sqlc.narg('teacher_id'), teacher_id),
-    total_places = COALESCE(sqlc.narg('total_places'), total_places),
-    place = COALESCE(sqlc.narg('place'), place),
-    education_level_id = COALESCE(sqlc.narg('education_level_id'), education_level_id),
-    required_workout_per_week = COALESCE(sqlc.narg('required_workout_per_week'), required_workout_per_week),
-    updated_at = NOW()
-WHERE clubs.id = @id AND is_deleted = false;
