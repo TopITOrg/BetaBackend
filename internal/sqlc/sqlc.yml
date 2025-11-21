@@ -26,7 +26,7 @@ sql:
           - db_type: "pg_catalog.timestamp"
             nullable: true
             go_type:
-              type: "time.Time"
+              type: "*time.Time"
               pointer: true
           - db_type: "bytea"
             go_type:
