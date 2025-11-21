@@ -12,11 +12,17 @@ type Querier interface {
 	CheckExistsClID(ctx context.Context, id int64) (int64, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
 	CheckExistsClubJoinRequest(ctx context.Context, arg CheckExistsClubJoinRequestParams) (int64, error)
-	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
 	CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinRequestParams) (CreateClubJoinRequestRow, error)
-	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	CheckUExistByEmail(ctx context.Context, email string) (int64, error)
+	CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error)
+	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
+	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
+	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
+	GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
+	SDeleteClub(ctx context.Context, id int64) error
 }
 
 var _ Querier = (*Queries)(nil)

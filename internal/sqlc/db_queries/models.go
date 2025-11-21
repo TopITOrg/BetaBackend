@@ -6,6 +6,8 @@ package db_queries
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Achievement struct {
@@ -43,8 +45,8 @@ type Club struct {
 	Place                  string
 	EducationLevelID       int64
 	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
 	IsDeleted              bool
 }
 
@@ -61,7 +63,7 @@ type ClubJoinRequest struct {
 type EducationLevel struct {
 	ID        int64
 	Name      string
-	CreatedAt time.Time
+	CreatedAt pgtype.Timestamp
 	IsDeleted bool
 }
 
@@ -174,8 +176,8 @@ type Review struct {
 type SportType struct {
 	ID        int64
 	Name      string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
 	IsDeleted bool
 }
 
