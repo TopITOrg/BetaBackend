@@ -7,7 +7,8 @@ package db_queries
 
 import (
 	"context"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const getClubByID = `-- name: GetClubByID :one
@@ -48,8 +49,8 @@ type GetClubByIDRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              time.Time
-	UpdatedAt              time.Time
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
 	IsDeleted              bool
 }
 

@@ -1,8 +1,6 @@
 package handlers
 
 import (
-	"database/sql"
-	"errors"
 	"fmt"
 	"net/http"
 	"sport_platform/application/models/create_workout"
@@ -13,47 +11,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
-
-func AttendeesForApprovedMembers(ctx *gin.Context, wrapper *service_wrapper.Wrapper, workoutID int64, clubID int64) error {
-	requests, err := wrapper.Db.Queries.ListApprovedClubJoinRequests(ctx, clubID)
-	if err != nil {
-		return fmt.Errorf("failed to get approved join requests: %w", err)
-	}
-
-	if len(requests) == 0 {
-		fmt.Printf("No approved members found for club %d\n", clubID)
-		return nil
-	}
-
-	for _, request := range requests {
-		_, GetAttendeeErr := wrapper.Db.Queries.GetAttendeeByWorkoutAndRequest(ctx, db_queries.GetAttendeeByWorkoutAndRequestParams{
-			WorkoutID: workoutID,
-			RequestID: request.ID,
-		})
-
-		if GetAttendeeErr == nil {
-			fmt.Printf("Attendee already exists for workout %d and request %d\n", workoutID, request.ID)
-			continue
-		}
-
-		if !errors.Is(GetAttendeeErr, sql.ErrNoRows) {
-			fmt.Printf("Error checking attendee existence for workout %d and request %d: %s\n", workoutID, request.ID, GetAttendeeErr)
-			continue
-		}
-
-		_, WorkoutAttendeeErr := wrapper.Db.Queries.CreateWorkoutAttendee(ctx, db_queries.CreateWorkoutAttendeeParams{
-			WorkoutID: workoutID,
-			RequestID: request.ID,
-		})
-
-		if WorkoutAttendeeErr != nil {
-			fmt.Printf("Failed to create attendee for request %d: %s\n", request.ID, WorkoutAttendeeErr)
-			continue
-		}
-	}
-
-	return nil
-}
 
 func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request create_workout.CreateWorkoutRequest
@@ -102,11 +59,6 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 			"message": "Unknown error",
 		})
 		return
-	}
-
-	attendeesCreationError := AttendeesForApprovedMembers(ctx, wrapper, workout.ID, request.ClubID)
-	if attendeesCreationError != nil {
-		fmt.Printf("Error creating workout attendees: %s\n", attendeesCreationError)
 	}
 
 	var response create_workout.CreateWorkoutResponse

@@ -7,34 +7,25 @@ package db_queries
 
 import (
 	"context"
-	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createWorkout = `-- name: CreateWorkout :one
 INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
 VALUES ($1, $2, $3, NOW(), NOW())
-RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at
+RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at, is_deleted
 `
 
 type CreateWorkoutParams struct {
 	ClubID    int64
-	StartDate time.Time
-	EndDate   time.Time
+	StartDate pgtype.Timestamp
+	EndDate   pgtype.Timestamp
 }
 
-type CreateWorkoutRow struct {
-	ID        int64
-	ClubID    int64
-	StartDate time.Time
-	EndDate   time.Time
-	Cancelled bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
-}
-
-func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error) {
+func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (Workout, error) {
 	row := q.db.QueryRow(ctx, createWorkout, arg.ClubID, arg.StartDate, arg.EndDate)
-	var i CreateWorkoutRow
+	var i Workout
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
@@ -43,6 +34,7 @@ func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (C
 		&i.Cancelled,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.IsDeleted,
 	)
 	return i, err
 }
