@@ -1,15 +1,43 @@
+-- name: GetClubByID :one
+SELECT
+    c.id,
+    c.name,
+    c.description,
+    c.sport_type_id,
+    sport_types.name::text as sport_type,
+    c.teacher_id,
+    users.full_name::text as teacher,
+    c.total_places,
+    c.place,
+    c.education_level_id,
+    education_levels.name::text as education_level,
+    c.required_workout_per_week,
+    c.created_at,
+    c.updated_at,
+    c.is_deleted
+    FROM clubs c
+    JOIN users ON c.teacher_id = users.id AND users.is_deleted = false
+    JOIN sport_types ON c.sport_type_id = sport_types.id and sport_types.is_deleted = false
+    JOIN education_levels ON c.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE c.id = @id AND c.is_deleted = false
+    LIMIT 1;
+
+-- name: SDeleteClub :exec
+UPDATE clubs
+SET is_deleted = true, updated_at = now()
+WHERE id = @id AND is_deleted = false;
 -- name: CreateClub :one
 WITH inserted_club AS (
-    INSERT INTO clubs (
-        name, description, sport_type_id, teacher_id, total_places,
-        place, education_level_id, required_workout_per_week
-    )
-    VALUES (
-        @name, @description, @sport_type_id, @teacher_id, @total_places,
-        @place, @education_level_id, @required_workout_per_week
+INSERT INTO clubs (
+    name, description, sport_type_id, teacher_id, total_places,
+    place, education_level_id, required_workout_per_week
+)
+VALUES (
+    @name, @description, @sport_type_id, @teacher_id, @total_places,
+    @place, @education_level_id, @required_workout_per_week
     )
     RETURNING *
-)
+    )
 SELECT
     ic.id,
     ic.name,
@@ -30,7 +58,7 @@ FROM inserted_club ic
          LEFT JOIN users on ic.teacher_id = users.id AND users.is_deleted = false
          LEFT JOIN sport_types on ic.sport_type_id = sport_types.id and sport_types.is_deleted = false
          LEFT JOIN education_levels on ic.education_level_id = education_levels.id and education_levels.is_deleted = false
-LIMIT 1;
+    LIMIT 1;
 
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
@@ -61,3 +89,32 @@ FROM inserted_club_join_request icjr
 
 -- name: CheckExistsClubJoinRequest :one
 SELECT COUNT(*) FROM club_join_requests WHERE club_id = @club_id AND user_id = @user_id;
+-- name: GetClubs :many
+SELECT
+    clubs.id,
+    clubs.name,
+    clubs.description,
+    clubs.sport_type_id,
+    sport_types.name::text as sport_type,
+    clubs.teacher_id,
+    users.full_name::text as teacher,
+    clubs.total_places,
+    clubs.place,
+    clubs.education_level_id,
+    education_levels.name::text as education_level,
+    clubs.required_workout_per_week,
+    clubs.created_at,
+    clubs.updated_at
+FROM clubs
+         JOIN users ON clubs.teacher_id = users.id AND users.is_deleted = false
+         JOIN sport_types ON clubs.sport_type_id = sport_types.id and sport_types.is_deleted = false
+         JOIN education_levels ON clubs.education_level_id = education_levels.id and education_levels.is_deleted = false
+WHERE clubs.is_deleted = false AND
+    (clubs.name LIKE '%' || @name || '%' OR @name IS NULL) AND
+    (clubs.place LIKE '%' || @place || '%' OR @place IS NULL) AND
+    (sport_types.name LIKE '%' || @sport_type || '%' or @sport_type IS NULL) AND
+    (users.full_name LIKE '%' || @teacher || '%' or @teacher IS NULL) AND
+    (education_levels.name LIKE '%' || @education_level || '%' or @education_level IS NULL)
+ORDER BY clubs.id
+    LIMIT sqlc.narg('limit')
+OFFSET sqlc.narg('offset');
