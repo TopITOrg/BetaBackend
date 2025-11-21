@@ -3,7 +3,6 @@ package validation
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/internal/service_wrapper"
@@ -17,12 +16,12 @@ func CheckWorkoutAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, user
 		return true, nil
 	}
 
-	isTeacher, CheckTeacherErr := wrapper.Db.Queries.CheckUserClubTrainer(ctx, db_queries.CheckUserClubTrainerParams{
+	isTeacher, checkTeacherErr := wrapper.Db.Queries.CheckUserClubTrainer(ctx, db_queries.CheckUserClubTrainerParams{
 		ID:        clubID,
 		TeacherID: userClaims.ID,
 	})
-	if CheckTeacherErr != nil && !errors.Is(CheckTeacherErr, sql.ErrNoRows) {
-		return false, fmt.Errorf("error checking trainer status: %w", CheckTeacherErr)
+	if checkTeacherErr != nil && !errors.Is(checkTeacherErr, sql.ErrNoRows) {
+		return false, checkTeacherErr
 	}
 	if isTeacher {
 		return true, nil
@@ -33,7 +32,7 @@ func CheckWorkoutAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, user
 		UserID: userClaims.ID,
 	})
 	if checkMemberErr != nil && !errors.Is(checkMemberErr, sql.ErrNoRows) {
-		return false, fmt.Errorf("error checking member status: %w", checkMemberErr)
+		return false, checkMemberErr
 	}
 
 	return isMember, nil
