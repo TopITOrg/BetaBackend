@@ -89,6 +89,7 @@ FROM inserted_club_join_request icjr
 
 -- name: CheckExistsClubJoinRequest :one
 SELECT COUNT(*) FROM club_join_requests WHERE club_id = @club_id AND user_id = @user_id;
+
 -- name: GetClubs :many
 SELECT
     clubs.id,
@@ -118,3 +119,4 @@ WHERE clubs.is_deleted = false AND
 ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset');
+

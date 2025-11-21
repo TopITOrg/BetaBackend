@@ -8,8 +8,6 @@ package db_queries
 import (
 	"context"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const checkExistsClID = `-- name: CheckExistsClID :one
@@ -109,8 +107,8 @@ type CreateClubRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 	IsDeleted              bool
 }
 
@@ -196,6 +194,13 @@ func (q *Queries) CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinR
 		&i.UserID,
 		&i.UserName,
 		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}
+
 const getClubByID = `-- name: GetClubByID :one
 SELECT
     c.id,
@@ -316,8 +321,8 @@ type GetClubsRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 }
 
 func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error) {
