@@ -11,10 +11,11 @@ import (
 )
 
 const checkUserClubMember = `-- name: CheckUserClubMember :one
-SELECT EXISTS(
-    SELECT 1 FROM club_join_requests
-    WHERE club_id = $1 AND user_id = $2 AND status = 'approved'
-) AS is_member
+SELECT EXISTS(SELECT 1
+              FROM club_join_requests
+              WHERE club_id = $1
+                AND user_id = $2
+                AND status = 'approved') AS is_member
 `
 
 type CheckUserClubMemberParams struct {
@@ -29,42 +30,28 @@ func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemb
 	return is_member, err
 }
 
-const checkUserClubTrainer = `-- name: CheckUserClubTrainer :one
-SELECT EXISTS(
-    SELECT 1 FROM clubs
-    WHERE id = $1 AND teacher_id = $2
-) AS is_trainer
-`
-
-type CheckUserClubTrainerParams struct {
-	ID        int64
-	TeacherID int64
-}
-
-func (q *Queries) CheckUserClubTrainer(ctx context.Context, arg CheckUserClubTrainerParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkUserClubTrainer, arg.ID, arg.TeacherID)
-	var is_trainer bool
-	err := row.Scan(&is_trainer)
-	return is_trainer, err
-}
-
 const getWorkoutByID = `-- name: GetWorkoutByID :one
-SELECT
-    w.id,
-    w.club_id,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
+SELECT w.id,
+       w.club_id,
+       c.name as club_name,
+       c.teacher_id,
+       w.start_date,
+       w.end_date,
+       w.cancelled,
+       w.created_at,
+       w.updated_at
 FROM workouts w
-WHERE w.id = $1 AND w.is_deleted = false
+         JOIN clubs c ON w.club_id = c.id
+WHERE w.id = $1
+  AND w.is_deleted = false
 LIMIT 1
 `
 
 type GetWorkoutByIDRow struct {
 	ID        int64
 	ClubID    int64
+	ClubName  string
+	TeacherID int64
 	StartDate *time.Time
 	EndDate   *time.Time
 	Cancelled bool
@@ -78,6 +65,8 @@ func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDR
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
+		&i.ClubName,
+		&i.TeacherID,
 		&i.StartDate,
 		&i.EndDate,
 		&i.Cancelled,
@@ -89,13 +78,21 @@ func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDR
 
 const updateWorkout = `-- name: UpdateWorkout :one
 UPDATE workouts
-SET
-    start_date = COALESCE($1, start_date),
-    end_date = COALESCE($2, end_date),
-    cancelled = COALESCE($3, cancelled),
+SET start_date = COALESCE($1, start_date),
+    end_date   = COALESCE($2, end_date),
+    cancelled  = COALESCE($3, cancelled),
     updated_at = NOW()
-WHERE id = $4 AND is_deleted = false
-RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at
+WHERE workouts.id = $4
+  AND is_deleted = false
+RETURNING
+    id,
+    club_id,
+    (SELECT name FROM clubs WHERE id = club_id) as club_name,
+    start_date,
+    end_date,
+    cancelled,
+    created_at,
+    updated_at
 `
 
 type UpdateWorkoutParams struct {
@@ -108,6 +105,7 @@ type UpdateWorkoutParams struct {
 type UpdateWorkoutRow struct {
 	ID        int64
 	ClubID    int64
+	ClubName  string
 	StartDate *time.Time
 	EndDate   *time.Time
 	Cancelled bool
@@ -126,6 +124,7 @@ func (q *Queries) UpdateWorkout(ctx context.Context, arg UpdateWorkoutParams) (U
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
+		&i.ClubName,
 		&i.StartDate,
 		&i.EndDate,
 		&i.Cancelled,

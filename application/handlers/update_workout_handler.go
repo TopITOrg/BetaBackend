@@ -6,6 +6,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/update_workout"
 	"sport_platform/application/validation"
+	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -35,9 +36,9 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	hasAccess, checkAccessErr := validation.CheckWorkoutUpdateAccess(ctx, wrapper, userClaims, request.ID)
+	hasAccess, existingWorkout, checkAccessErr := validation.CheckWorkoutUpdateAccess(ctx, wrapper, userClaims, request.ID)
 	if checkAccessErr != nil {
-		fmt.Printf("Error checking workout access: %s", checkAccessErr)
+		fmt.Printf("Error checking workout access: %s\n", checkAccessErr)
 		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"message": "Unknown error",
 		})
@@ -49,25 +50,31 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	validateOk, validateErr := validation.ValidateWorkoutUpdateData(request)
+	validateOk, validateErr := validation.ValidateWorkoutUpdateData(request, existingWorkout)
 	if validateErr != nil {
-		fmt.Printf("Error hapended while validating workout update request: %s", validateErr)
+		fmt.Printf("Error happended while validating workout update request: %s\n", validateErr)
 		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"message": "Unknown error",
 		})
-	}
-	if !validateOk {
-		fmt.Printf("Wrong request to update workout: %s", validateErr)
-		ctx.JSON(http.StatusUnauthorized, gin.H{
-			"message": "Unknown error",
-		})
+		return
 	}
 
-	updateParams := &db_queries.UpdateWorkoutParams{
-		ID:        request.ID,
-		StartDate: request.StartDate,
-		EndDate:   request.EndDate,
-		Cancelled: request.Cancelled,
+	if !validateOk {
+		fmt.Printf("Wrong request to update workout: %s\n", validateErr)
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"message": "Unknown error",
+		})
+		return
+	}
+
+	var updateParams *db_queries.UpdateWorkoutParams
+	mapperMap := mapper.Mapper{}
+	if err := mapperMap.Map(&updateParams, request); err != nil {
+		fmt.Printf("Error mapping request to updateParams: %s\n", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Error processing request",
+		})
+		return
 	}
 
 	updatedWorkout, updatedWorkoutErr := wrapper.Db.Queries.UpdateWorkout(ctx, *updateParams)
@@ -79,19 +86,13 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	response := update_workout.UpdateWorkoutResponse{
-		ID:        updatedWorkout.ID,
-		ClubID:    updatedWorkout.ClubID,
-		Cancelled: updatedWorkout.Cancelled,
-		CreatedAt: updatedWorkout.CreatedAt,
-		UpdatedAt: updatedWorkout.UpdatedAt,
-	}
-
-	if updatedWorkout.StartDate != nil {
-		response.StartDate = *updatedWorkout.StartDate
-	}
-	if updatedWorkout.EndDate != nil {
-		response.EndDate = *updatedWorkout.EndDate
+	var response update_workout.UpdateWorkoutResponse
+	if err := mapperMap.Map(&response, updatedWorkout); err != nil {
+		fmt.Printf("Error mapping updatedWorkout to response: %s\n", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Error processing request",
+		})
+		return
 	}
 
 	ctx.JSON(

@@ -3,6 +3,7 @@ package validation
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/shared"
 	"sport_platform/application/models/update_workout"
@@ -13,33 +14,37 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func CheckWorkoutUpdateAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, userClaims claims.UserClaims, workoutID int64) (bool, error) {
+func CheckWorkoutUpdateAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, userClaims claims.UserClaims, workoutID int64) (bool, *db_queries.GetWorkoutByIDRow, error) {
 	workout, getWorkoutErr := wrapper.Db.Queries.GetWorkoutByID(ctx, workoutID)
 	if getWorkoutErr != nil {
 		if errors.Is(getWorkoutErr, sql.ErrNoRows) {
-			return false, errors.New("workout not found")
+			return false, nil, errors.New("workout not found")
 		}
-		return false, errors.New("failed to get workout")
+		return false, nil, fmt.Errorf("failed to get workout: %w", getWorkoutErr)
 	}
 
 	if userClaims.Role == shared.Admin {
-		return true, nil
+		return true, &workout, nil
 	}
 
-	isTeacher, checkTeacherErr := wrapper.Db.Queries.CheckUserClubTrainer(ctx, db_queries.CheckUserClubTrainerParams{
-		ID:        workout.ClubID,
-		TeacherID: userClaims.ID,
-	})
-	if checkTeacherErr != nil && !errors.Is(checkTeacherErr, sql.ErrNoRows) {
-		return false, errors.New("error checking teacher status")
-	}
+	isTeacher := workout.TeacherID == userClaims.ID
 
-	return isTeacher, nil
+	return isTeacher, &workout, nil
 }
 
-func ValidateWorkoutUpdateData(request update_workout.UpdateWorkoutRequest) (bool, error) {
-	if request.StartDate != nil && request.EndDate != nil {
-		if request.StartDate.After(*request.EndDate) {
+func ValidateWorkoutUpdateData(request update_workout.UpdateWorkoutRequest, existingWorkout *db_queries.GetWorkoutByIDRow) (bool, error) {
+	startDate := existingWorkout.StartDate
+	if request.StartDate != nil {
+		startDate = request.StartDate
+	}
+
+	endDate := existingWorkout.EndDate
+	if request.EndDate != nil {
+		endDate = request.EndDate
+	}
+	
+	if startDate != nil && endDate != nil {
+		if startDate.After(*endDate) {
 			return false, errors.New("start date needs to be before end date")
 		}
 	}
