@@ -50,10 +50,34 @@ func (q *Queries) CheckUExistBySNLink(ctx context.Context, socialNetworkLink str
 }
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users
-(full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
+WITH inserted_user AS (
+    INSERT INTO users(
+        full_name, social_network_link, phone_number, email,
+        birth_date, role, password, group_id
+    )
+    VALUES(
+         $1, $2, $3,
+            $4, $5, $6, $7, $8
+    )
+    RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
+)
+SELECT
+    iu.id,
+    iu.full_name,
+    iu.social_network_link,
+    iu.phone_number,
+    iu.email,
+    iu.birth_date,
+    iu.role,
+    iu.password,
+    iu.created_at,
+    iu.updated_at,
+    iu.group_id,
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name
+FROM inserted_user iu
+         LEFT JOIN groups on iu.group_id = groups.id AND groups.is_deleted = false
+         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
+LIMIT 1
 `
 
 type CreateUserParams struct {
@@ -67,7 +91,22 @@ type CreateUserParams struct {
 	GroupID           *int64
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
+type CreateUserRow struct {
+	ID                int64
+	FullName          string
+	SocialNetworkLink string
+	PhoneNumber       string
+	Email             string
+	BirthDate         time.Time
+	Role              string
+	Password          []byte
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	GroupID           *int64
+	GroupName         string
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.FullName,
 		arg.SocialNetworkLink,
@@ -78,7 +117,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		arg.Password,
 		arg.GroupID,
 	)
-	var i User
+	var i CreateUserRow
 	err := row.Scan(
 		&i.ID,
 		&i.FullName,
@@ -88,29 +127,27 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.BirthDate,
 		&i.Role,
 		&i.Password,
-		&i.GroupID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.IsDeleted,
+		&i.GroupID,
+		&i.GroupName,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT users.id,
-       users.full_name,
-       users.social_network_link,
-       users.phone_number,
-       users.email,
-       users.birth_date,
-       users.role,
-       users.password,
-       users.created_at,
-       users.updated_at,
-       (groups.prefix || '-' ||
-        extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
-        lpad(groups.group_number::text, 2, '0') || group_types.name || '-' ||
-        substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+SELECT
+    users.id,
+    users.full_name,
+    users.social_network_link,
+    users.phone_number,
+    users.email,
+    users.birth_date,
+    users.role,
+    users.password,
+    users.created_at,
+    users.updated_at,
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name
 FROM users
          LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
@@ -152,20 +189,18 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 }
 
 const getUserById = `-- name: GetUserById :one
-SELECT users.id,
-       users.full_name,
-       users.social_network_link,
-       users.phone_number,
-       users.email,
-       users.birth_date,
-       users.role,
-       users.password,
-       users.created_at,
-       users.updated_at,
-       (groups.prefix || '-' ||
-        extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
-        lpad(groups.group_number::text, 2, '0') || group_types.name || '-' ||
-        substring(enrollment_year::text FROM 3 FOR 2))::text as group_name
+SELECT
+    users.id,
+    users.full_name,
+    users.social_network_link,
+    users.phone_number,
+    users.email,
+    users.birth_date,
+    users.role,
+    users.password,
+    users.created_at,
+    users.updated_at,
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name
 FROM users
          LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
