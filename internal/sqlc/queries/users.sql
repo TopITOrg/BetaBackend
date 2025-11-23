@@ -66,7 +66,6 @@ FROM inserted_user iu
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 LIMIT 1;
 
-
 -- name: UpdateUser :one
 UPDATE users
 SET full_name           = COALESCE(sqlc.narg('full_name'), full_name),

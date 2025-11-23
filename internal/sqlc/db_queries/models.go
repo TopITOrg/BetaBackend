@@ -6,7 +6,100 @@ package db_queries
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type Achievement struct {
+	UserID    int64
+	EventID   int64
+	Place     int32
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type Attachment struct {
+	ID        int64
+	Filename  string
+	TypeID    int64
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type AttachmentType struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type Club struct {
+	ID                     int64
+	Name                   string
+	Description            string
+	SportTypeID            int64
+	TeacherID              int64
+	TotalPlaces            *int32
+	Place                  string
+	EducationLevelID       int64
+	RequiredWorkoutPerWeek int32
+	CreatedAt              pgtype.Timestamp
+	UpdatedAt              pgtype.Timestamp
+	IsDeleted              bool
+}
+
+type ClubJoinRequest struct {
+	ID        int64
+	ClubID    int64
+	UserID    int64
+	Status    string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type EducationLevel struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type Event struct {
+	ID             int64
+	Name           string
+	Description    string
+	StartDate      pgtype.Timestamp
+	EndDate        pgtype.Timestamp
+	LiveStreamLink *string
+	SportTypeID    int64
+	CreatorID      int64
+	TypeID         int64
+	TotalPlaces    *int32
+	Place          string
+	CreatedAt      pgtype.Timestamp
+	UpdatedAt      pgtype.Timestamp
+	IsDeleted      bool
+}
+
+type EventJoinRequest struct {
+	EventID   int64
+	UserID    int64
+	Status    string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type EventType struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
 
 type Group struct {
 	ID             int64
@@ -28,6 +121,74 @@ type GroupType struct {
 	IsDeleted bool
 }
 
+type Metric struct {
+	ID          int64
+	Name        string
+	Description string
+	Units       string
+	ClubID      int64
+	CreatedAt   pgtype.Timestamp
+	UpdatedAt   pgtype.Timestamp
+	IsDeleted   bool
+}
+
+type MetricsTarget struct {
+	ID        int64
+	MetricID  int64
+	UserID    int64
+	Value     interface{}
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type Post struct {
+	ID        int64
+	Title     string
+	Content   string
+	CreatorID int64
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type PostAttachment struct {
+	PostID       int64
+	AttachmentID int64
+}
+
+type PostTag struct {
+	PostID int64
+	TagID  int64
+}
+
+type Review struct {
+	ID        int64
+	Rating    int32
+	Content   string
+	CreatorID int64
+	ClubID    int64
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type SportType struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type Tag struct {
+	ID        int64
+	Name      string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
 type User struct {
 	ID                int64
 	FullName          string
@@ -40,5 +201,36 @@ type User struct {
 	GroupID           *int64
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	IsDeleted         bool
+}
+
+type Workout struct {
+	ID        *int64
+	ClubID    int64
+	StartDate pgtype.Timestamp
+	EndDate   pgtype.Timestamp
+	Cancelled bool
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type WorkoutAttendee struct {
+	ID        *int64
+	WorkoutID int64
+	RequestID int64
+	Visited   bool
+	Review    *string
+	CreatedAt pgtype.Timestamp
+	UpdatedAt pgtype.Timestamp
+	IsDeleted bool
+}
+
+type WorkoutMetric struct {
+	WorkoutAttendeeID int64
+	MetricID          int64
+	Value             float64
+	CreatedAt         pgtype.Timestamp
+	UpdatedAt         pgtype.Timestamp
 	IsDeleted         bool
 }

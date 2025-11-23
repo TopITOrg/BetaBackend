@@ -79,9 +79,9 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		GroupID:           request.GroupID,
 	}
 
-	emailOk, emailCheckError := validation.ValidateEmailUniqueness(ctx, wrapper, request)
-	phoneOk, phoneCheckError := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
-	snlOk, snlCheckError := validation.ValidateSocialNetworkUniqueness(ctx, wrapper, request)
+	emailOk, emailCheckError := validation.ValidateEmailUniquenessForUpdate(ctx, wrapper, request)
+	phoneOk, phoneCheckError := validation.ValidatePhoneNumberUniquenessForUpdate(ctx, wrapper, request)
+	snlOk, snlCheckError := validation.ValidateSocialNetworkUniquenessForUpdate(ctx, wrapper, request)
 	if emailCheckError != nil || phoneCheckError != nil || snlCheckError != nil {
 		fmt.Printf("error happended while checking data uniquencess\n")
 		ctx.JSON(http.StatusBadRequest, gin.H{
