@@ -87,12 +87,14 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "error happened while checking data uniqueness",
 		})
+		return
 	}
 	if !emailOk || !phoneOk || !snlOk {
 		fmt.Printf("You can't update this user\n")
 		ctx.JSON(http.StatusForbidden, gin.H{
 			"message": "Invalid data passed",
 		})
+		return
 	}
 
 	user, updateUserErr := wrapper.Db.Queries.UpdateUser(ctx, updateParams)
