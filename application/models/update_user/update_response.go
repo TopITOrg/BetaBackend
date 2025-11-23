@@ -17,6 +17,4 @@ type UpdateUserResponse struct {
 	GroupName         *string         `json:"group_name"`
 	CreatedAt         time.Time       `json:"created_at"`
 	UpdatedAt         time.Time       `json:"updated_at"`
-	AccessToken       string          `json:"access_token"`
-	RefreshToken      string          `json:"refresh_token"`
 }

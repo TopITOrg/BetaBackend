@@ -10,7 +10,11 @@ import (
 )
 
 func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
-	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, *request.PhoneNumber)
+	if request.Email == nil {
+		return true, nil
+	}
+
+	emailExists, emailExistenceError := wrapper.Db.Queries.CheckUExistByEmail(ctx, *request.Email)
 	if emailExistenceError != nil {
 		return false, errors.New("error happened while checking email uniqueness")
 	}
@@ -21,6 +25,10 @@ func ValidateEmailUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper,
 }
 
 func ValidatePhoneNumberUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
+	if request.PhoneNumber == nil {
+		return true, nil
+	}
+
 	pnExists, pnExistenceError := wrapper.Db.Queries.CheckUExistByPhoneNum(ctx, *request.PhoneNumber)
 	if pnExistenceError != nil {
 		return false, errors.New("error happened while checking phone number uniqueness")
@@ -32,6 +40,10 @@ func ValidatePhoneNumberUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wr
 }
 
 func ValidateSocialNetworkUniqueness(ctx *gin.Context, wrapper *service_wrapper.Wrapper, request update_user.UpdateUserRequest) (bool, error) {
+	if request.SocialNetworkLink == nil {
+		return true, nil
+	}
+
 	snlExists, snlExistenceError := wrapper.Db.Queries.CheckUExistBySNLink(ctx, *request.SocialNetworkLink)
 	if snlExistenceError != nil {
 		fmt.Printf("error happened while checking snl uniqueness: %s\n", snlExistenceError)

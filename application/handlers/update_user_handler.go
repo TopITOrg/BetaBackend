@@ -9,6 +9,7 @@ import (
 	"sport_platform/application/models/update_user"
 	"sport_platform/application/validation"
 	"sport_platform/internal/mapper"
+	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
 
@@ -29,13 +30,13 @@ func CheckUpdateAuth(userClaims claims.UserClaims, targetUserID int64) error {
 
 func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	var request update_user.UpdateUserRequest
-	if err := ctx.ShouldBindJSON(&request); err != nil {
+	if err := ctx.ShouldBind(&request); err != nil {
 		fmt.Printf("Can't parse query: %v\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"message": "Can't parse query"})
 		return
 	}
 
-	userClaimsInterface, _ := ctx.Get("userClaims")
+	userClaimsInterface, _ := ctx.Get(middleware.ClaimsKey)
 	currentUserClaims, ok := userClaimsInterface.(claims.UserClaims)
 	if !ok {
 		fmt.Printf("User not authenticated: %v\n", ok)
@@ -66,22 +67,17 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		password = wrapper.PasswordHandler.HashPassword(*request.Password)
 	}
 
-	var updateParams db_queries.UpdateUserParams
-	mapperInstance := mapper.Mapper{}
-
-	if mapperInstanceErr := mapperInstance.Map(
-		&updateParams,
-		request,
-		map[string]interface{}{
-			"Role": nil,
-		},
-	); mapperInstanceErr != nil {
-		fmt.Printf("Error happended while mapperInstance: %v\n", mapperInstanceErr)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
-		return
+	updateParams := db_queries.UpdateUserParams{
+		ID:                request.ID,
+		FullName:          request.FullName,
+		SocialNetworkLink: request.SocialNetworkLink,
+		PhoneNumber:       request.PhoneNumber,
+		Email:             request.Email,
+		BirthDate:         request.BirthDate,
+		Role:              nil,
+		Password:          &password,
+		GroupID:           request.GroupID,
 	}
-
-	updateParams.Password = &password
 
 	emailOk, emailCheckError := validation.ValidateEmailUniqueness(ctx, wrapper, request)
 	phoneOk, phoneCheckError := validation.ValidatePhoneNumberUniqueness(ctx, wrapper, request)
@@ -107,8 +103,9 @@ func UpdateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	}
 
 	var response update_user.UpdateUserResponse
+	mapperInstance := mapper.Mapper{}
 	if err := mapperInstance.Map(&response, user); err != nil {
-		fmt.Printf("Error happended while mapperInstance Map: %v\n", err)
+		fmt.Printf("Error happened while mapperInstance Map: %v\n", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"message": "Unknown error"})
 		return
 	}
