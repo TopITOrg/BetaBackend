@@ -28,14 +28,6 @@ func GetClubJoinRequestsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapp
 	}
 
 	var request get_club_join_request.GetClubJoinRequestRequest
-	if err := ctx.ShouldBindUri(&request); err != nil {
-		fmt.Printf("ID parsing error: %s\n", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "invalid club join request id",
-		})
-		return
-	}
-
 	userClaims := claimsRaw.(claims.UserClaims)
 
 	if err := ctx.ShouldBindJSON(&request); err != nil {

@@ -10,19 +10,7 @@ import (
 func ClubJoinRequestController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup := engine.Group("/club-join-requests")
 
-	routerGroup.GET("/club/:clubId", func(context *gin.Context) {
-		handlers.GetClubJoinRequestsHandler(context, wrapper)
-	})
-
-	routerGroup.GET("/user/:userId", func(context *gin.Context) {
-		handlers.GetClubJoinRequestsHandler(context, wrapper)
-	})
-
-	routerGroup.GET("/:id", func(context *gin.Context) {
-		handlers.GetClubJoinRequestsHandler(context, wrapper)
-	})
-
-	routerGroup.GET("/", func(context *gin.Context) {
+	routerGroup.GET("/get", func(context *gin.Context) {
 		handlers.GetClubJoinRequestsHandler(context, wrapper)
 	})
 }
