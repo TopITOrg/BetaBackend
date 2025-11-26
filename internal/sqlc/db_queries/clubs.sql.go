@@ -10,6 +10,17 @@ import (
 	"time"
 )
 
+const checkEducationLevelIdExists = `-- name: CheckEducationLevelIdExists :one
+SELECT COUNT(*) FROM education_levels WHERE id = $1
+`
+
+func (q *Queries) CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkEducationLevelIdExists, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const checkExistsClID = `-- name: CheckExistsClID :one
 SELECT COUNT(*) FROM clubs WHERE id = $1
 `
@@ -43,6 +54,28 @@ type CheckExistsClubJoinRequestParams struct {
 
 func (q *Queries) CheckExistsClubJoinRequest(ctx context.Context, arg CheckExistsClubJoinRequestParams) (int64, error) {
 	row := q.db.QueryRow(ctx, checkExistsClubJoinRequest, arg.ClubID, arg.UserID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkSportTypeIdExists = `-- name: CheckSportTypeIdExists :one
+SELECT COUNT(*) FROM sport_types WHERE id = $1
+`
+
+func (q *Queries) CheckSportTypeIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkSportTypeIdExists, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const checkTeacherIdExists = `-- name: CheckTeacherIdExists :one
+SELECT COUNT(*) FROM users WHERE id = $1
+`
+
+func (q *Queries) CheckTeacherIdExists(ctx context.Context, id *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, checkTeacherIdExists, id)
 	var count int64
 	err := row.Scan(&count)
 	return count, err

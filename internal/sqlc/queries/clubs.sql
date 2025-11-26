@@ -133,3 +133,12 @@ ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset');
 
+-- name: CheckTeacherIdExists :one
+SELECT COUNT(*) FROM users WHERE id = sqlc.narg('id');
+
+-- name: CheckEducationLevelIdExists :one
+SELECT COUNT(*) FROM education_levels WHERE id = sqlc.narg('id');
+
+-- name: CheckSportTypeIdExists :one
+SELECT COUNT(*) FROM sport_types WHERE id = sqlc.narg('id');
+
