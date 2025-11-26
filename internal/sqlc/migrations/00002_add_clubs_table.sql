@@ -56,6 +56,10 @@ create unique index review_creator_club_uk
     on reviews (creator_id, club_id)
     where is_deleted = false;
 
+create unique index review_creator_club_uk
+    on reviews (creator_id, club_id)
+    where is_deleted = false;
+
 create unique index clubs_name_uk
     on clubs (name)
     where clubs.is_deleted = false;
