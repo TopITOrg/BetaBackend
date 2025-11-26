@@ -24,6 +24,7 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
 	GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error)
+	GetClubJoinRequests(ctx context.Context, arg GetClubJoinRequestsParams) ([]GetClubJoinRequestsRow, error)
 	GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)

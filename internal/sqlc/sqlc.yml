@@ -43,13 +43,3 @@ sql:
             nullable: true
             go_type:
               type: "*[]byte"
-          - column: "*.created_at"
-            go_type: "time.Time"
-          - column: "*.updated_at"
-            go_type: "time.Time"
-          - column: "*.start_date"
-            go_type: "time.Time"
-          - column: "*.end_date"
-            go_type: "time.Time"
-          - column: "*.birth_date"
-            go_type: "time.Time"

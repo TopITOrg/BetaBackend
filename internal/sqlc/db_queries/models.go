@@ -205,11 +205,11 @@ type User struct {
 type Workout struct {
 	ID        int64
 	ClubID    int64
-	StartDate time.Time
-	EndDate   time.Time
+	StartDate *time.Time
+	EndDate   *time.Time
 	Cancelled bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CreatedAt *time.Time
+	UpdatedAt *time.Time
 	IsDeleted bool
 }
 
@@ -219,8 +219,8 @@ type WorkoutAttendee struct {
 	RequestID int64
 	Visited   bool
 	Review    *string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	CreatedAt *time.Time
+	UpdatedAt *time.Time
 	IsDeleted bool
 }
 
@@ -228,7 +228,7 @@ type WorkoutMetric struct {
 	WorkoutAttendeeID int64
 	MetricID          int64
 	Value             float64
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	IsDeleted         bool
 }

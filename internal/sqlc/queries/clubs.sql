@@ -35,6 +35,23 @@ LIMIT 1;
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
 
+-- name: GetClubJoinRequest :one
+SELECT
+    cjr.id,
+    cjr.club_id,
+    clubs.name as club_name,
+    cjr.user_id,
+    users.full_name as user_name,
+    cjr.status,
+    cjr.created_at,
+    cjr.updated_at,
+    cjr.is_deleted
+FROM club_join_requests cjr
+         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+WHERE cjr.id = @id AND cjr.is_deleted = false
+    LIMIT 1;
+
 -- name: UpdateClubJoinRequestStatus :one
 WITH updated_request AS (
 UPDATE club_join_requests AS cjr
@@ -59,7 +76,7 @@ FROM updated_request ur
          INNER JOIN clubs ON ur.club_id = clubs.id AND clubs.is_deleted = false
     LIMIT 1;
 
--- name: GetClubJoinRequest :one
+-- name: GetClubJoinRequests :many
 SELECT
     cjr.id,
     cjr.club_id,
@@ -68,13 +85,23 @@ SELECT
     users.full_name as user_name,
     cjr.status,
     cjr.created_at,
-    cjr.updated_at,
-    cjr.is_deleted
+    cjr.updated_at
 FROM club_join_requests cjr
          INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
          INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
-WHERE cjr.id = @id AND cjr.is_deleted = false
-    LIMIT 1;
+WHERE cjr.is_deleted = false AND
+    (
+        cjr.id = @id OR
+        cjr.club_id = @club_id OR
+        cjr.user_id = @user_id OR
+        (@id = 0 AND @club_id = 0 AND @user_id = 0)
+    ) AND
+    ((clubs.name LIKE '%' || @club_name || '%' OR @club_name IS NULL) AND
+    (users.full_name LIKE '%' || @user_name || '%' or @user_name IS NULL) AND
+    (cjr.status LIKE '%' || @status || '%' or @status IS NULL))
+    ORDER BY cjr.id
+    LIMIT sqlc.narg('limit')
+    OFFSET sqlc.narg('offset') ;
 
 -- name: CheckExistsClubJoinRequestByID :one
 SELECT COUNT(*) FROM club_join_requests WHERE id = @id;
