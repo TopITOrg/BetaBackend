@@ -210,6 +210,11 @@ type Workout struct {
 	Cancelled bool
 	CreatedAt **time.Time
 	UpdatedAt **time.Time
+	StartDate time.Time
+	EndDate   time.Time
+	Cancelled bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -221,6 +226,8 @@ type WorkoutAttendee struct {
 	Review    *string
 	CreatedAt **time.Time
 	UpdatedAt **time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -230,5 +237,7 @@ type WorkoutMetric struct {
 	Value             float64
 	CreatedAt         **time.Time
 	UpdatedAt         **time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 	IsDeleted         bool
 }

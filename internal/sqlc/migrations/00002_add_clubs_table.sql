@@ -45,7 +45,20 @@ create table reviews (
     is_deleted boolean     not null default false,
     constraint fk_review_creator foreign key (creator_id) references users (id) on delete restrict,
     constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict
-    );
+);
+
+create unique index review_creator_club_uk
+    on reviews (creator_id, club_id)
+    where is_deleted = false;
+
+
+create unique index review_creator_club_uk
+    on reviews (creator_id, club_id)
+    where is_deleted = false;
+
+create unique index review_creator_club_uk
+    on reviews (creator_id, club_id)
+    where is_deleted = false;
 
 create unique index review_creator_club_uk
     on reviews (creator_id, club_id)

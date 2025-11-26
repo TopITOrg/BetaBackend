@@ -12,5 +12,11 @@ func ClubJoinRequestController(engine *gin.Engine, wrapper *service_wrapper.Wrap
 
 	routerGroup.GET("/get", func(context *gin.Context) {
 		handlers.GetClubJoinRequestsHandler(context, wrapper)
+  })
+	routerGroup.PUT("/:requestId", func(context *gin.Context) {
+		handlers.UpdateJoinRequestStatusHandler(context, wrapper)
+	})
+	routerGroup.POST("/", func(context *gin.Context) {
+		handlers.CreateClubJoinRequestHandler(context, wrapper)
 	})
 }
