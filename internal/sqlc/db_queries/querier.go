@@ -10,11 +10,8 @@ import (
 
 type Querier interface {
 	CheckExistsClID(ctx context.Context, id int64) (int64, error)
-	CheckExistsClubJoinRequest(ctx context.Context, arg CheckExistsClubJoinRequestParams) (int64, error)
-	CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
-	CheckSportTypeIdExists(ctx context.Context, id *int64) (int64, error)
-	CheckTeacherIdExists(ctx context.Context, id *int64) (int64, error)
+	CheckExistsClubJoinRequest(ctx context.Context, arg CheckExistsClubJoinRequestParams) (int64, error)
 	CheckUExistByEmail(ctx context.Context, email string) (int64, error)
 	CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error)
 	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
