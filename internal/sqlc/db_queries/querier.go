@@ -9,7 +9,10 @@ import (
 )
 
 type Querier interface {
+	CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
+	CheckSportTypeIdExists(ctx context.Context, id *int64) (int64, error)
+	CheckTeacherIdExists(ctx context.Context, id *int64) (int64, error)
 	CheckUExistByEmail(ctx context.Context, email string) (int64, error)
 	CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error)
 	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
@@ -20,6 +23,7 @@ type Querier interface {
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
 	SDeleteClub(ctx context.Context, id int64) error
+	UpdateClub(ctx context.Context, arg UpdateClubParams) error
 }
 
 var _ Querier = (*Queries)(nil)
