@@ -76,6 +76,33 @@ FROM inserted_club ic
 -- name: CheckExistsClName :one
 SELECT COUNT(*) FROM clubs WHERE name = @name;
 
+-- name: CheckExistsClID :one
+SELECT COUNT(*) FROM clubs WHERE id = @id;
+
+-- name: CreateClubJoinRequest :one
+WITH inserted_club_join_request AS (
+INSERT INTO club_join_requests (club_id, user_id, status)
+VALUES (@club_id, @user_id, @status)
+RETURNING *
+)
+SELECT
+    icjr.id,
+    icjr.club_id,
+    clubs.name as club_name,
+    icjr.user_id,
+    users.full_name as user_name,
+    icjr.status,
+    icjr.created_at,
+    icjr.updated_at,
+    icjr.is_deleted
+FROM inserted_club_join_request icjr
+        JOIN users on icjr.user_id = users.id and users.is_deleted = false
+        JOIN clubs on icjr.club_id = clubs.id and clubs.is_deleted = false
+    LIMIT 1;
+
+-- name: CheckExistsClubJoinRequest :one
+SELECT COUNT(*) FROM club_join_requests WHERE club_id = @club_id AND user_id = @user_id;
+
 -- name: GetClubs :many
 SELECT
     clubs.id,
@@ -106,11 +133,3 @@ ORDER BY clubs.id
     LIMIT sqlc.narg('limit')
 OFFSET sqlc.narg('offset');
 
--- name: CheckTeacherIdExists :one
-SELECT COUNT(*) FROM users WHERE id = sqlc.narg('id');
-
--- name: CheckEducationLevelIdExists :one
-SELECT COUNT(*) FROM education_levels WHERE id = sqlc.narg('id');
-
--- name: CheckSportTypeIdExists :one
-SELECT COUNT(*) FROM sport_types WHERE id = sqlc.narg('id');

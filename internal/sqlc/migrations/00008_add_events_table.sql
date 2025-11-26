@@ -17,21 +17,6 @@ create unique index event_types_name_uk
     where event_types.is_deleted = false;
 
 
-create table sport_types
-(
-    id         bigserial primary key ,
-    name       varchar(255) not null,
-    created_at timestamp    not null default now(),
-    updated_at timestamp    not null default now(),
-    is_deleted bool         not null default false
-);
-
-
-create unique index sport_types_name_uk
-    on sport_types (name)
-    where sport_types.is_deleted = false;
-
-
 create table events
 (
     id               bigserial primary key ,
@@ -81,6 +66,5 @@ create table achievements
 drop table achievements;
 drop table event_join_requests;
 drop table events;
-drop table sport_types;
 drop table event_types;
 -- +goose StatementEnd
