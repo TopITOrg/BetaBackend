@@ -188,7 +188,6 @@ func (q *Queries) CreateClub(ctx context.Context, arg CreateClubParams) (CreateC
 	return i, err
 }
 
-const getClubJoinRequests = `-- name: GetClubJoinRequests :many
 const createClubJoinRequest = `-- name: CreateClubJoinRequest :one
 WITH inserted_club_join_request AS (
 INSERT INTO club_join_requests (club_id, user_id, status)
@@ -321,6 +320,53 @@ SELECT
     users.full_name as user_name,
     cjr.status,
     cjr.created_at,
+    cjr.updated_at,
+    cjr.is_deleted
+FROM club_join_requests cjr
+         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+WHERE cjr.id = $1 AND cjr.is_deleted = false
+    LIMIT 1
+`
+
+type GetClubJoinRequestRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	UserID    int64
+	UserName  string
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	IsDeleted bool
+}
+
+func (q *Queries) GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error) {
+	row := q.db.QueryRow(ctx, getClubJoinRequest, id)
+	var i GetClubJoinRequestRow
+	err := row.Scan(
+		&i.ID,
+		&i.ClubID,
+		&i.ClubName,
+		&i.UserID,
+		&i.UserName,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsDeleted,
+	)
+	return i, err
+}
+
+const getClubJoinRequests = `-- name: GetClubJoinRequests :many
+SELECT
+    cjr.id,
+    cjr.club_id,
+    clubs.name as club_name,
+    cjr.user_id,
+    users.full_name as user_name,
+    cjr.status,
+    cjr.created_at,
     cjr.updated_at
 FROM club_join_requests cjr
          INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
@@ -352,16 +398,6 @@ type GetClubJoinRequestsParams struct {
 }
 
 type GetClubJoinRequestsRow struct {
-    cjr.updated_at,
-    cjr.is_deleted
-FROM club_join_requests cjr
-         INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
-         INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
-WHERE cjr.id = $1 AND cjr.is_deleted = false
-    LIMIT 1
-`
-
-type GetClubJoinRequestRow struct {
 	ID        int64
 	ClubID    int64
 	ClubName  string
@@ -380,24 +416,34 @@ func (q *Queries) GetClubJoinRequests(ctx context.Context, arg GetClubJoinReques
 		arg.ClubName,
 		arg.UserName,
 		arg.Status,
-	IsDeleted bool
-}
-
-func (q *Queries) GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error) {
-	row := q.db.QueryRow(ctx, getClubJoinRequest, id)
-	var i GetClubJoinRequestRow
-	err := row.Scan(
-		&i.ID,
-		&i.ClubID,
-		&i.ClubName,
-		&i.UserID,
-		&i.UserName,
-		&i.Status,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.IsDeleted,
+		arg.Offset,
+		arg.Limit,
 	)
-	return i, err
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetClubJoinRequestsRow{}
+	for rows.Next() {
+		var i GetClubJoinRequestsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ClubID,
+			&i.ClubName,
+			&i.UserID,
+			&i.UserName,
+			&i.Status,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getClubs = `-- name: GetClubs :many
@@ -472,16 +518,6 @@ func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsR
 		return nil, err
 	}
 	defer rows.Close()
-	items := []GetClubJoinRequestsRow{}
-	for rows.Next() {
-		var i GetClubJoinRequestsRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.ClubID,
-			&i.ClubName,
-			&i.UserID,
-			&i.UserName,
-			&i.Status,
 	items := []GetClubsRow{}
 	for rows.Next() {
 		var i GetClubsRow
