@@ -105,6 +105,5 @@ func checkGetRights(userClaims claims.UserClaims, request get_club_join_request.
 			return nil
 		}
 	}
-	fmt.Println(request.UserID, userClaims.ID)
 	return errors.New("You don't have permissions to get club join requests")
 }
