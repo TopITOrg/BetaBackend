@@ -38,7 +38,7 @@ func GetClubJoinRequestsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapp
 		return
 	}
 
-	authErr := checkGetRights(userClaims)
+	authErr := checkGetRights(userClaims, request)
 	if authErr != nil {
 		fmt.Println("User has no rights for this action")
 		ctx.JSON(
@@ -96,9 +96,15 @@ func GetClubJoinRequestsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapp
 
 }
 
-func checkGetRights(userClaims claims.UserClaims) error {
-	if shared.UserRole(userClaims.Role) == shared.Admin || shared.UserRole(userClaims.Role) == shared.Teacher {
+func checkGetRights(userClaims claims.UserClaims, request get_club_join_request.GetClubJoinRequestRequest) error {
+	switch shared.UserRole(userClaims.Role) {
+	case shared.Admin, shared.Teacher:
 		return nil
+	case shared.Student:
+		if request.UserID == userClaims.ID {
+			return nil
+		}
 	}
+	fmt.Println(request.UserID, userClaims.ID)
 	return errors.New("You don't have permissions to get club join requests")
 }
