@@ -9,8 +9,8 @@ create table workouts
     end_date        timestamp,
     cancelled       bool not null default false,
 
-    created_at      timestamp DEFAULT NOW(),
-    updated_at      timestamp DEFAULT NOW(),
+    created_at      timestamp not null default now(),
+    updated_at      timestamp not null default now(),
     is_deleted      boolean not null default false,
 
     constraint fk_workout_club foreign key (club_id) references clubs (id) on delete restrict
@@ -28,8 +28,8 @@ create table workout_attendees
     visited         boolean not null default false,
     review          text,
 
-    created_at      timestamp,
-    updated_at      timestamp,
+    created_at      timestamp not null default now(),
+    updated_at      timestamp not null default now(),
     is_deleted      boolean not null default false,
 
     constraint fk_workout_attendee_workout foreign key (workout_id) references workouts (id) on delete restrict,
@@ -46,8 +46,8 @@ create table workout_metrics
   metric_id                 bigint not null,
   value                     double precision not null,
   
-  created_at                timestamp,
-  updated_at                timestamp,
+  created_at                timestamp not null default now(),
+  updated_at                timestamp not null default now(),
   is_deleted                boolean not null default false,
 
 

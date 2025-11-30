@@ -19,6 +19,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -92,10 +93,25 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 		return clientsConstructionError
 	}
 
+	engine.Use(cors.New(cors.Config{
+		AllowOrigins: []string{
+			"http://localhost:3000",
+			"http://localhost:3001", // ← ДОБАВИТЬ ЭТО
+			"http://127.0.0.1:3000",
+			"http://127.0.0.1:3001", // ← И ЭТО
+		},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
+		AllowHeaders:     []string{"Content-Type", "Authorization", "Origin", "Accept", "X-Requested-With"},
+		AllowCredentials: true,
+		MaxAge:           12 * 60 * 60,
+	}))
+
 	engine.Use(middleware.AuthMiddleware(appl.wrapper))
 
 	controllers.UserController(engine, appl.wrapper)
 	controllers.WorkoutController(engine, appl.wrapper)
+	controllers.ClubController(engine, appl.wrapper)
+	controllers.ClubJoinRequestController(engine, appl.wrapper)
 
 	return nil
 }
@@ -112,7 +128,7 @@ func (appl *Application) Run() {
 	}
 
 	go func() {
-		fmt.Println("Server started on http://locahost:8080")
+		fmt.Println("Server started on http://localhost:8080")
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			panic(err)
 		}
