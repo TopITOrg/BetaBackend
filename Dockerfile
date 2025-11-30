@@ -21,7 +21,6 @@ COPY --from=builder /app/internal/sqlc/migrations ./migrations
 
 EXPOSE 8080
 
-# Use a shell script for better signal handling
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 

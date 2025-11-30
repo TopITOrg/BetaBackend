@@ -62,6 +62,9 @@ create unique index education_levels_name_uk
 create unique index sport_types_name_uk
     on sport_types (name)
     where sport_types.is_deleted = false;
+create unique index reviews_creator_club_uk
+    on reviews (creator_id, club_id)
+    where (is_deleted = false);
 -- +goose StatementEnd
 
 -- +goose Down
