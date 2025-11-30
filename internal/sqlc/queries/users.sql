@@ -37,6 +37,12 @@ WHERE users.id = @id
     LIMIT 1;
 
 -- name: CreateUser :one
+INSERT INTO users
+(full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)
+VALUES
+(@full_name, @social_network_link, @phone_number, @email, @birth_date, @role, @password, @group_id)
+RETURNING *;
+
 WITH inserted_user AS (
     INSERT INTO users(
         full_name, social_network_link, phone_number, email,
