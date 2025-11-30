@@ -6,8 +6,6 @@ package db_queries
 
 import (
 	"time"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Achievement struct {
@@ -210,8 +208,8 @@ type Workout struct {
 	StartDate *time.Time
 	EndDate   *time.Time
 	Cancelled bool
-	CreatedAt *time.Time
-	UpdatedAt *time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -221,8 +219,8 @@ type WorkoutAttendee struct {
 	RequestID int64
 	Visited   bool
 	Review    *string
-	CreatedAt *time.Time
-	UpdatedAt *time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -230,7 +228,7 @@ type WorkoutMetric struct {
 	WorkoutAttendeeID int64
 	MetricID          int64
 	Value             float64
-	CreatedAt         *time.Time
-	UpdatedAt         *time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 	IsDeleted         bool
 }

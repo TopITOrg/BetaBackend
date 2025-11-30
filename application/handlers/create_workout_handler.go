@@ -40,13 +40,13 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	if validateErr != nil {
 		fmt.Printf("Error while validating create workout: %s\n", validateErr)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "Unknown error",
 		})
 	}
 
 	if !validateOk {
-		fmt.Printf("Invalid create workout request\n")
+		fmt.Printf("Internal error while validating create workout\n")
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
@@ -68,7 +68,7 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	)
 
 	if responseMappingError != nil {
-		fmt.Printf("Error happened while creating workout: %s\n", responseMappingError)
+		fmt.Printf("Error happened while mapping a workout response: %s\n", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})

@@ -7,34 +7,52 @@ package db_queries
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
+	"time"
 )
 
 const createWorkout = `-- name: CreateWorkout :one
-INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
-VALUES ($1, $2, $3, NOW(), NOW())
-RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at, is_deleted
+WITH inserted_workout AS (
+    INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
+        VALUES ($1, $2, $3, NOW(), NOW())
+        RETURNING id, club_id, start_date, end_date, cancelled, created_at, updated_at, is_deleted)
+SELECT iw.id,
+       iw.club_id,
+       c.name as club_name,
+       iw.start_date,
+       iw.end_date,
+       iw.created_at,
+       iw.updated_at
+FROM inserted_workout iw
+         JOIN clubs c ON iw.club_id = c.id
 `
 
 type CreateWorkoutParams struct {
 	ClubID    int64
-	StartDate pgtype.Timestamp
-	EndDate   pgtype.Timestamp
+	StartDate *time.Time
+	EndDate   *time.Time
 }
 
-func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (Workout, error) {
+type CreateWorkoutRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	StartDate *time.Time
+	EndDate   *time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error) {
 	row := q.db.QueryRow(ctx, createWorkout, arg.ClubID, arg.StartDate, arg.EndDate)
-	var i Workout
+	var i CreateWorkoutRow
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
+		&i.ClubName,
 		&i.StartDate,
 		&i.EndDate,
-		&i.Cancelled,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.IsDeleted,
 	)
 	return i, err
 }
