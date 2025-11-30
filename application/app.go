@@ -96,9 +96,9 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 	engine.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
 			"http://localhost:3000",
-			"http://localhost:3001", // ← ДОБАВИТЬ ЭТО
+			"http://localhost:3001",
 			"http://127.0.0.1:3000",
-			"http://127.0.0.1:3001", // ← И ЭТО
+			"http://127.0.0.1:3001",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
 		AllowHeaders:     []string{"Content-Type", "Authorization", "Origin", "Accept", "X-Requested-With"},
@@ -118,7 +118,7 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 func (appl *Application) Run() {
 	engine := gin.New()
 	server := &http.Server{
-		Addr:    "localhost:8080",
+		Addr:    "0.0.0.0:8080",
 		Handler: engine,
 	}
 
@@ -127,7 +127,7 @@ func (appl *Application) Run() {
 	}
 
 	go func() {
-		fmt.Println("Server started on http://localhost:8080")
+		fmt.Println("Server started on 0.0.0.0:8080")
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			panic(err)
 		}

@@ -1,15 +1,4 @@
 services:
-  app:
-    build:
-      dockerfile: Dockerfile
-      context: .
-    env_file:
-      - env/app.env
-    ports:
-      - "8080:8080"
-    networks:
-      - shared
-
   postgres:
     container_name: postgres-sport
     image: postgres:17.5-alpine
@@ -27,6 +16,33 @@ services:
       retries: 5
     networks:
       - shared
+
+  app:
+    build:
+      dockerfile: Dockerfile
+      context: .
+    env_file:
+      - env/app.env
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shared
+
+  frontend:
+    build:
+      context: C:\Users\User\WebstormProjects #your path to your frontend dockerfile (Костя учти)
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    networks:
+      - shared
+    depends_on:
+      - app
 
 volumes:
   pg_data:
