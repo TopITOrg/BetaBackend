@@ -21,7 +21,7 @@ type Querier interface {
 	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
 	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
 	CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinRequestParams) (CreateClubJoinRequestRow, error)
-	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error)
 	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
 	GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error)
