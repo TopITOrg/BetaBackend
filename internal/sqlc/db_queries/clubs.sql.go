@@ -383,9 +383,9 @@ SELECT
     cjr.updated_at
 FROM club_join_requests cjr
          INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
-         INNER JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
-         INNER JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
          INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+         LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE cjr.is_deleted = false AND
     (
         cjr.id = $1 OR
@@ -393,9 +393,9 @@ WHERE cjr.is_deleted = false AND
         cjr.user_id = $3 OR
         ($1 = 0 AND $2 = 0 AND $3 = 0)
     ) AND
-    ((clubs.name LIKE '%' || $4 || '%' OR $4 IS NULL) AND
-    (users.full_name LIKE '%' || $5 || '%' or $5 IS NULL) AND
-    (cjr.status LIKE '%' || $6 || '%' or $6 IS NULL))
+    ((clubs.name LIKE '%' || COALESCE($4, '') || '%' OR $4 IS NULL) AND
+    (users.full_name LIKE '%' || COALESCE($5, '') || '%' or $5 IS NULL) AND
+    (cjr.status LIKE '%' || COALESCE($6, '') || '%' or $6 IS NULL))
     ORDER BY cjr.id
     LIMIT $8
     OFFSET $7
@@ -479,6 +479,13 @@ SELECT
     clubs.teacher_id,
     users.full_name::text as teacher,
     clubs.total_places,
+    (
+        SELECT COUNT(*)
+        FROM club_join_requests cjr
+        WHERE cjr.club_id = clubs.id
+          AND cjr.status = 'approved'
+          AND cjr.is_deleted = false
+    )::integer as taken_places,
     clubs.place,
     clubs.education_level_id,
     education_levels.name::text as education_level,
@@ -519,6 +526,7 @@ type GetClubsRow struct {
 	TeacherID              int64
 	Teacher                string
 	TotalPlaces            *int32
+	TakenPlaces            int32
 	Place                  string
 	EducationLevelID       int64
 	EducationLevel         string
@@ -553,6 +561,7 @@ func (q *Queries) GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsR
 			&i.TeacherID,
 			&i.Teacher,
 			&i.TotalPlaces,
+			&i.TakenPlaces,
 			&i.Place,
 			&i.EducationLevelID,
 			&i.EducationLevel,

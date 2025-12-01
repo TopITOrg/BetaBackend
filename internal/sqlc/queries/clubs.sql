@@ -92,9 +92,9 @@ SELECT
     cjr.updated_at
 FROM club_join_requests cjr
          INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
-         INNER JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
-         INNER JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
          INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
+         LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE cjr.is_deleted = false AND
     (
         cjr.id = @id OR
@@ -102,9 +102,9 @@ WHERE cjr.is_deleted = false AND
         cjr.user_id = @user_id OR
         (@id = 0 AND @club_id = 0 AND @user_id = 0)
     ) AND
-    ((clubs.name LIKE '%' || @club_name || '%' OR @club_name IS NULL) AND
-    (users.full_name LIKE '%' || @user_name || '%' or @user_name IS NULL) AND
-    (cjr.status LIKE '%' || @status || '%' or @status IS NULL))
+    ((clubs.name LIKE '%' || COALESCE(@club_name, '') || '%' OR @club_name IS NULL) AND
+    (users.full_name LIKE '%' || COALESCE(@user_name, '') || '%' or @user_name IS NULL) AND
+    (cjr.status LIKE '%' || COALESCE(@status, '') || '%' or @status IS NULL))
     ORDER BY cjr.id
     LIMIT sqlc.narg('limit')
     OFFSET sqlc.narg('offset') ;
@@ -198,6 +198,13 @@ SELECT
     clubs.teacher_id,
     users.full_name::text as teacher,
     clubs.total_places,
+    (
+        SELECT COUNT(*)
+        FROM club_join_requests cjr
+        WHERE cjr.club_id = clubs.id
+          AND cjr.status = 'approved'
+          AND cjr.is_deleted = false
+    )::integer as taken_places,
     clubs.place,
     clubs.education_level_id,
     education_levels.name::text as education_level,

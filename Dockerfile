@@ -19,9 +19,10 @@ COPY --from=builder /app/go-server /app/go-server
 COPY --from=builder /go/bin/goose /usr/local/bin/goose
 COPY --from=builder /app/internal/sqlc/migrations ./migrations
 
-EXPOSE 8080
-
 COPY entrypoint.sh /app/entrypoint.sh
+RUN ls -la /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
+
+EXPOSE 8080
 
 CMD ["/app/entrypoint.sh"]
