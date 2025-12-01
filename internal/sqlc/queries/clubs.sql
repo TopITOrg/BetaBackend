@@ -83,6 +83,9 @@ SELECT
     clubs.name as club_name,
     cjr.user_id,
     users.full_name as user_name,
+    users.email as user_email,
+    users.social_network_link as user_snl,
+    users.phone_number as user_phone,
     cjr.status,
     cjr.created_at,
     cjr.updated_at

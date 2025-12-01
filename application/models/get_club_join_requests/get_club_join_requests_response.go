@@ -12,6 +12,9 @@ type GetClubJoinRequestResponse struct {
 	ClubName  string                       `json:"club_name,omitempty"`
 	UserID    int64                        `json:"user_id,omitempty"`
 	UserName  string                       `json:"user_name,omitempty"`
+	UserEmail string                       `json:"user_email,omitempty"`
+	UserSnl   string                       `json:"user_snl,omitempty"`
+	UserPhone string                       `json:"user_phone,omitempty"`
 	Status    shared.ClubJoinRequestStatus `json:"status,omitempty"`
 	CreatedAt time.Time                    `json:"created_at"`
 	UpdatedAt time.Time                    `json:"updated_at"`

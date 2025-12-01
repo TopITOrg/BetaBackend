@@ -374,6 +374,9 @@ SELECT
     clubs.name as club_name,
     cjr.user_id,
     users.full_name as user_name,
+    users.email as user_email,
+    users.social_network_link as user_snl,
+    users.phone_number as user_phone,
     cjr.status,
     cjr.created_at,
     cjr.updated_at
@@ -412,6 +415,9 @@ type GetClubJoinRequestsRow struct {
 	ClubName  string
 	UserID    int64
 	UserName  string
+	UserEmail string
+	UserSnl   string
+	UserPhone string
 	Status    string
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -441,6 +447,9 @@ func (q *Queries) GetClubJoinRequests(ctx context.Context, arg GetClubJoinReques
 			&i.ClubName,
 			&i.UserID,
 			&i.UserName,
+			&i.UserEmail,
+			&i.UserSnl,
+			&i.UserPhone,
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
