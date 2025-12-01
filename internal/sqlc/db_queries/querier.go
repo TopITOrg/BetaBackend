@@ -32,6 +32,7 @@ type Querier interface {
 	SDeleteClub(ctx context.Context, id int64) error
 	UpdateClub(ctx context.Context, arg UpdateClubParams) error
 	UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) (UpdateClubJoinRequestStatusRow, error)
+	UpdateUser(ctx context.Context, arg UpdateUserParams) (UpdateUserRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

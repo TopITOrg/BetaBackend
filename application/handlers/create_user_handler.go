@@ -40,7 +40,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if paramsMappingError != nil {
 		fmt.Printf("error happened while mapping params: %s\n", paramsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
+			"message": "Unknown error1",
 		})
 		return
 	}
@@ -90,7 +90,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if userCreationError != nil {
 		fmt.Printf("error happened while creating user: %s\n", userCreationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
+			"message": fmt.Sprintf("can't create user: %s", userCreationError),
 		})
 		return
 	}
@@ -101,7 +101,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if claimsMappingError != nil {
 		fmt.Printf("error happened while mapping user claims: %s\n", claimsMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
+			"message": "Unknown error3",
 		})
 		return
 	}
@@ -110,7 +110,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if tokenGenerationError != nil {
 		fmt.Printf("error happened while generating JWT tokens %s\n", tokenGenerationError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
+			"message": "Unknown error4",
 		})
 		return
 	}
@@ -132,7 +132,7 @@ func CreateUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 	if responseMappingError != nil {
 		fmt.Printf("error happened while mapping a response: %s\n", responseMappingError)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Unknown error",
+			"message": "Unknown error5",
 		})
 		return
 	}

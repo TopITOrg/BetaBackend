@@ -1,7 +1,7 @@
 -- +goose Up
 -- +goose StatementBegin
 
-create table workouts 
+create table workouts
 (
     id              bigserial primary key,
     club_id         bigint not null, 
@@ -16,7 +16,6 @@ create table workouts
     constraint fk_workout_club foreign key (club_id) references clubs (id) on delete restrict
 
 );
-
 
 
 
@@ -40,7 +39,7 @@ create unique index workout_attendees_workout_request_uk
     on workout_attendees (workout_id, request_id)
     where workout_attendees.is_deleted = false;
 
-create table workout_metrics 
+create table workout_metrics
 (
   workout_attendee_id       bigint not null,
   metric_id                 bigint not null,

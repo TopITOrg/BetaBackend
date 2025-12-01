@@ -105,8 +105,8 @@ SELECT
     users.updated_at,
     COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name
 FROM users
-LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
-LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
+         LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE users.email = $1
 LIMIT 1
 `
@@ -161,7 +161,7 @@ FROM users
          LEFT JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 WHERE users.id = $1
-    LIMIT 1
+LIMIT 1
 `
 
 type GetUserByIdRow struct {
@@ -190,6 +190,104 @@ func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, er
 		&i.BirthDate,
 		&i.Role,
 		&i.Password,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.GroupName,
+	)
+	return i, err
+}
+
+const updateUser = `-- name: UpdateUser :one
+UPDATE users
+SET full_name           = COALESCE($1, full_name),
+    social_network_link = COALESCE($2, social_network_link),
+    phone_number        = COALESCE($3, phone_number),
+    email               = COALESCE($4, email),
+    birth_date          = COALESCE($5, birth_date),
+    role                = COALESCE($6, role),
+    password            = COALESCE($7, password),
+    group_id            = COALESCE($8, group_id),
+    updated_at          = NOW()
+WHERE users.id = $9
+RETURNING
+    id,
+    full_name,
+    social_network_link,
+    phone_number,
+    email,
+    birth_date,
+    role,
+    password,
+    group_id,
+    created_at,
+    updated_at,
+    COALESCE((
+                 SELECT (g.prefix || '-' ||
+                         EXTRACT(YEAR FROM AGE(NOW(), (g.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 ||
+                         LPAD(g.group_number::text, 2, '0') ||
+                         gt.name ||
+                         '-' ||
+                         SUBSTRING(g.enrollment_year::text FROM 3 FOR 2)
+                            )::text
+                 FROM groups g
+                          LEFT JOIN group_types gt ON g.group_type_id = gt.id
+                 WHERE g.id = users.group_id
+                   AND g.is_deleted = false
+                   AND gt.is_deleted = false
+                 LIMIT 1
+             ), '') as group_name
+`
+
+type UpdateUserParams struct {
+	FullName          *string
+	SocialNetworkLink *string
+	PhoneNumber       *string
+	Email             *string
+	BirthDate         *time.Time
+	Role              *string
+	Password          *[]byte
+	GroupID           *int64
+	ID                int64
+}
+
+type UpdateUserRow struct {
+	ID                int64
+	FullName          string
+	SocialNetworkLink string
+	PhoneNumber       string
+	Email             string
+	BirthDate         time.Time
+	Role              string
+	Password          []byte
+	GroupID           *int64
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+	GroupName         interface{}
+}
+
+func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (UpdateUserRow, error) {
+	row := q.db.QueryRow(ctx, updateUser,
+		arg.FullName,
+		arg.SocialNetworkLink,
+		arg.PhoneNumber,
+		arg.Email,
+		arg.BirthDate,
+		arg.Role,
+		arg.Password,
+		arg.GroupID,
+		arg.ID,
+	)
+	var i UpdateUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.FullName,
+		&i.SocialNetworkLink,
+		&i.PhoneNumber,
+		&i.Email,
+		&i.BirthDate,
+		&i.Role,
+		&i.Password,
+		&i.GroupID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GroupName,
