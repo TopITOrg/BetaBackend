@@ -72,6 +72,11 @@ FROM inserted_user iu
          LEFT JOIN groups on iu.group_id = groups.id AND groups.is_deleted = false
          LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
 LIMIT 1
+INSERT INTO users
+(full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)
+VALUES
+($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
 `
 
 type CreateUserParams struct {
@@ -85,22 +90,7 @@ type CreateUserParams struct {
 	GroupID           *int64
 }
 
-type CreateUserRow struct {
-	ID                int64
-	FullName          string
-	SocialNetworkLink string
-	PhoneNumber       string
-	Email             string
-	BirthDate         time.Time
-	Role              string
-	Password          []byte
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-	GroupID           *int64
-	GroupName         string
-}
-
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.FullName,
 		arg.SocialNetworkLink,
@@ -111,7 +101,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 		arg.Password,
 		arg.GroupID,
 	)
-	var i CreateUserRow
+	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.FullName,
@@ -121,10 +111,10 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 		&i.BirthDate,
 		&i.Role,
 		&i.Password,
+		&i.GroupID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.GroupID,
-		&i.GroupName,
+		&i.IsDeleted,
 	)
 	return i, err
 }

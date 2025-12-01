@@ -21,7 +21,6 @@ func GetClubsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		})
 		return
 	}
-	fmt.Printf("GetClubs request received: %#v\n", request)
 	var dbRequest db_queries.GetClubsParams
 	requestMappingError := mapper.Mapper{}.Map(&dbRequest, request)
 	if requestMappingError != nil {

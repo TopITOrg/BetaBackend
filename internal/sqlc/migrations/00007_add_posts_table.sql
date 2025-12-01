@@ -27,7 +27,6 @@ create table posts
     is_deleted bool         not null default false
 );
 
-
 create table post_attachments
 (
     post_id       bigint not null,
@@ -51,7 +50,5 @@ create table post_tags
 drop table post_tags;
 drop table post_attachments;
 drop table posts;
-drop table attachments;
 drop table tags;
-drop table attachment_types;
 -- +goose StatementEnd

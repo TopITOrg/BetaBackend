@@ -6,16 +6,14 @@ package db_queries
 
 import (
 	"time"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Achievement struct {
 	UserID    int64
 	EventID   int64
 	Place     int32
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -23,15 +21,15 @@ type Attachment struct {
 	ID        int64
 	Filename  string
 	TypeID    int64
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
 type AttachmentType struct {
 	ID        int64
 	Name      string
-	CreatedAt pgtype.Timestamp
+	CreatedAt time.Time
 	IsDeleted bool
 }
 
@@ -45,8 +43,8 @@ type Club struct {
 	Place                  string
 	EducationLevelID       int64
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 	IsDeleted              bool
 }
 
@@ -55,15 +53,49 @@ type ClubJoinRequest struct {
 	ClubID    int64
 	UserID    int64
 	Status    string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
 type EducationLevel struct {
 	ID        int64
 	Name      string
-	CreatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	IsDeleted bool
+}
+
+type Event struct {
+	ID             int64
+	Name           string
+	Description    string
+	StartDate      time.Time
+	EndDate        time.Time
+	LiveStreamLink *string
+	SportTypeID    int64
+	CreatorID      int64
+	TypeID         int64
+	TotalPlaces    *int32
+	Place          string
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	IsDeleted      bool
+}
+
+type EventJoinRequest struct {
+	EventID   int64
+	UserID    int64
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	IsDeleted bool
+}
+
+type EventType struct {
+	ID        int64
+	Name      string
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -127,8 +159,8 @@ type Metric struct {
 	Description string
 	Units       string
 	ClubID      int64
-	CreatedAt   pgtype.Timestamp
-	UpdatedAt   pgtype.Timestamp
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 	IsDeleted   bool
 }
 
@@ -136,9 +168,9 @@ type MetricsTarget struct {
 	ID        int64
 	MetricID  int64
 	UserID    int64
-	Value     interface{}
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	Value     float64
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -147,8 +179,8 @@ type Post struct {
 	Title     string
 	Content   string
 	CreatorID int64
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -168,16 +200,24 @@ type Review struct {
 	Content   string
 	CreatorID int64
 	ClubID    int64
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
 type SportType struct {
 	ID        int64
 	Name      string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	IsDeleted bool
+}
+
+type Tag struct {
+	ID        int64
+	Name      string
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -205,24 +245,24 @@ type User struct {
 }
 
 type Workout struct {
-	ID        *int64
+	ID        int64
 	ClubID    int64
-	StartDate pgtype.Timestamp
-	EndDate   pgtype.Timestamp
+	StartDate time.Time
+	EndDate   time.Time
 	Cancelled bool
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
 type WorkoutAttendee struct {
-	ID        *int64
+	ID        int64
 	WorkoutID int64
 	RequestID int64
 	Visited   bool
 	Review    *string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	CreatedAt time.Time
+	UpdatedAt time.Time
 	IsDeleted bool
 }
 
@@ -230,7 +270,7 @@ type WorkoutMetric struct {
 	WorkoutAttendeeID int64
 	MetricID          int64
 	Value             float64
-	CreatedAt         pgtype.Timestamp
-	UpdatedAt         pgtype.Timestamp
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 	IsDeleted         bool
 }
