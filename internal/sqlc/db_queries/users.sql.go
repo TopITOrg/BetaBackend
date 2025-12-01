@@ -44,34 +44,6 @@ func (q *Queries) CheckUExistBySNLink(ctx context.Context, socialNetworkLink str
 }
 
 const createUser = `-- name: CreateUser :one
-WITH inserted_user AS (
-    INSERT INTO users(
-                      full_name, social_network_link, phone_number, email,
-                      birth_date, role, password, group_id
-        )
-        VALUES(
-                  $1, $2, $3,
-                  $4, $5, $6, $7, $8
-              )
-        RETURNING id, full_name, social_network_link, phone_number, email, birth_date, role, password, group_id, created_at, updated_at, is_deleted
-)
-SELECT
-    iu.id,
-    iu.full_name,
-    iu.social_network_link,
-    iu.phone_number,
-    iu.email,
-    iu.birth_date,
-    iu.role,
-    iu.password,
-    iu.created_at,
-    iu.updated_at,
-    iu.group_id,
-    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name
-FROM inserted_user iu
-         LEFT JOIN groups on iu.group_id = groups.id AND groups.is_deleted = false
-         LEFT JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
-LIMIT 1
 INSERT INTO users
 (full_name, social_network_link, phone_number, email, birth_date, role, password, group_id)
 VALUES

@@ -7,8 +7,6 @@ package db_queries
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 	"time"
 )
 
@@ -285,8 +283,8 @@ type GetClubByIDRow struct {
 	EducationLevelID       int64
 	EducationLevel         string
 	RequiredWorkoutPerWeek int32
-	CreatedAt              pgtype.Timestamp
-	UpdatedAt              pgtype.Timestamp
+	CreatedAt              time.Time
+	UpdatedAt              time.Time
 	IsDeleted              bool
 }
 

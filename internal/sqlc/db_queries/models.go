@@ -99,40 +99,6 @@ type EventType struct {
 	IsDeleted bool
 }
 
-type Event struct {
-	ID             int64
-	Name           string
-	Description    string
-	StartDate      pgtype.Timestamp
-	EndDate        pgtype.Timestamp
-	LiveStreamLink *string
-	SportTypeID    int64
-	CreatorID      int64
-	TypeID         int64
-	TotalPlaces    *int32
-	Place          string
-	CreatedAt      pgtype.Timestamp
-	UpdatedAt      pgtype.Timestamp
-	IsDeleted      bool
-}
-
-type EventJoinRequest struct {
-	EventID   int64
-	UserID    int64
-	Status    string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
-	IsDeleted bool
-}
-
-type EventType struct {
-	ID        int64
-	Name      string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
-	IsDeleted bool
-}
-
 type Group struct {
 	ID             int64
 	Institute      string
@@ -218,14 +184,6 @@ type Tag struct {
 	Name      string
 	CreatedAt time.Time
 	UpdatedAt time.Time
-	IsDeleted bool
-}
-
-type Tag struct {
-	ID        int64
-	Name      string
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
 	IsDeleted bool
 }
 
