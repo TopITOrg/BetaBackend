@@ -13,6 +13,7 @@ type GetClubResponse struct {
 	TeacherID              int64     `json:"teacher_id"`
 	Teacher                string    `json:"teacher"`
 	TotalPlaces            *int32    `json:"total_places"`
+	TakenPlaces            int32     `json:"taken_places,omitempty"`
 	Place                  string    `json:"place"`
 	EducationLevelID       int64     `json:"education_level_id"`
 	EducationLevel         string    `json:"education_level"`

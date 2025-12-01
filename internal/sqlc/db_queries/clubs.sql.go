@@ -255,6 +255,13 @@ SELECT
     c.teacher_id,
     users.full_name::text as teacher,
     c.total_places,
+    (
+        SELECT COUNT(*)
+        FROM club_join_requests cjr
+        WHERE cjr.club_id = c.id
+          AND cjr.status = 'approved'
+          AND cjr.is_deleted = false
+    )::integer as taken_places,
     c.place,
     c.education_level_id,
     education_levels.name::text as education_level,
@@ -279,6 +286,7 @@ type GetClubByIDRow struct {
 	TeacherID              int64
 	Teacher                string
 	TotalPlaces            *int32
+	TakenPlaces            int32
 	Place                  string
 	EducationLevelID       int64
 	EducationLevel         string
@@ -300,6 +308,7 @@ func (q *Queries) GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, er
 		&i.TeacherID,
 		&i.Teacher,
 		&i.TotalPlaces,
+		&i.TakenPlaces,
 		&i.Place,
 		&i.EducationLevelID,
 		&i.EducationLevel,

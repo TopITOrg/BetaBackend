@@ -30,7 +30,7 @@ func GetClubJoinRequestsHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapp
 	var request get_club_join_request.GetClubJoinRequestRequest
 	userClaims := claimsRaw.(claims.UserClaims)
 
-	if err := ctx.ShouldBind(&request); err != nil {
+	if err := ctx.ShouldBindJSON(&request); err != nil {
 		fmt.Printf("Parsing error: %s\n", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "Something unusual happened",

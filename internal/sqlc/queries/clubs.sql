@@ -129,6 +129,13 @@ SELECT
     c.teacher_id,
     users.full_name::text as teacher,
     c.total_places,
+    (
+        SELECT COUNT(*)
+        FROM club_join_requests cjr
+        WHERE cjr.club_id = c.id
+          AND cjr.status = 'approved'
+          AND cjr.is_deleted = false
+    )::integer as taken_places,
     c.place,
     c.education_level_id,
     education_levels.name::text as education_level,
