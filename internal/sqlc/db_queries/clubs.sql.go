@@ -377,11 +377,14 @@ SELECT
     users.email as user_email,
     users.social_network_link as user_snl,
     users.phone_number as user_phone,
+    COALESCE((groups.prefix || '-' || extract(YEAR FROM age(now(), (groups.enrollment_year::text || '-09-01 00:00:00')::timestamptz)) + 1 || lpad(groups.group_number::text, 2, '0') || group_types.name || '-' || substring(enrollment_year::text FROM 3 FOR 2)), '')::text as group_name,
     cjr.status,
     cjr.created_at,
     cjr.updated_at
 FROM club_join_requests cjr
          INNER JOIN users ON cjr.user_id = users.id AND users.is_deleted = false
+         INNER JOIN groups on users.group_id = groups.id AND groups.is_deleted = false
+         INNER JOIN group_types on groups.group_type_id = group_types.id and group_types.is_deleted = false
          INNER JOIN clubs ON cjr.club_id = clubs.id AND clubs.is_deleted = false
 WHERE cjr.is_deleted = false AND
     (
@@ -418,6 +421,7 @@ type GetClubJoinRequestsRow struct {
 	UserEmail string
 	UserSnl   string
 	UserPhone string
+	GroupName string
 	Status    string
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -450,6 +454,7 @@ func (q *Queries) GetClubJoinRequests(ctx context.Context, arg GetClubJoinReques
 			&i.UserEmail,
 			&i.UserSnl,
 			&i.UserPhone,
+			&i.GroupName,
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
