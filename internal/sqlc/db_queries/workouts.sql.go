@@ -8,165 +8,53 @@ package db_queries
 import (
 	"context"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const checkUserClubMember = `-- name: CheckUserClubMember :one
-SELECT EXISTS(
-    SELECT 1 FROM club_join_requests
-    WHERE club_id = $1 AND user_id = $2 AND status = 'approved'
-) AS is_member
-`
-
-type CheckUserClubMemberParams struct {
-	ClubID int64
-	UserID int64
-}
-
-func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkUserClubMember, arg.ClubID, arg.UserID)
-	var is_member bool
-	err := row.Scan(&is_member)
-	return is_member, err
-}
-
-const checkUserClubTrainer = `-- name: CheckUserClubTrainer :one
-SELECT EXISTS(
-    SELECT 1 FROM clubs
-    WHERE id = $1 AND teacher_id = $2
-) AS is_trainer
-`
-
-type CheckUserClubTrainerParams struct {
-	ID        int64
-	TeacherID int64
-}
-
-func (q *Queries) CheckUserClubTrainer(ctx context.Context, arg CheckUserClubTrainerParams) (bool, error) {
-	row := q.db.QueryRow(ctx, checkUserClubTrainer, arg.ID, arg.TeacherID)
-	var is_trainer bool
-	err := row.Scan(&is_trainer)
-	return is_trainer, err
-}
-
-const getWorkoutByID = `-- name: GetWorkoutByID :one
+const createWorkout = `-- name: CreateWorkout :one
+WITH inserted_workout AS (
+    INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
+        VALUES ($1, $2, $3, NOW(), NOW())
+        RETURNING id, club_id, start_date, end_date, created_at, updated_at
+)
 SELECT
-    w.id,
-    w.club_id,
+    iw.id,
+    iw.club_id,
     c.name as club_name,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
-FROM workouts w
-         JOIN clubs c ON w.club_id = c.id
-WHERE w.id = $1 AND w.is_deleted = false
-LIMIT 1
+    iw.start_date,
+    iw.end_date,
+    iw.created_at,
+    iw.updated_at
+FROM inserted_workout iw
+         JOIN clubs c ON iw.club_id = c.id
 `
 
-type GetWorkoutByIDRow struct {
+type CreateWorkoutParams struct {
+	ClubID    int64
+	StartDate time.Time
+	EndDate   time.Time
+}
+
+type CreateWorkoutRow struct {
 	ID        int64
 	ClubID    int64
 	ClubName  string
-	StartDate pgtype.Timestamp
-	EndDate   pgtype.Timestamp
-	Cancelled bool
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
+	StartDate time.Time
+	EndDate   time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
-func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error) {
-	row := q.db.QueryRow(ctx, getWorkoutByID, id)
-	var i GetWorkoutByIDRow
+func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error) {
+	row := q.db.QueryRow(ctx, createWorkout, arg.ClubID, arg.StartDate, arg.EndDate)
+	var i CreateWorkoutRow
 	err := row.Scan(
 		&i.ID,
 		&i.ClubID,
 		&i.ClubName,
 		&i.StartDate,
 		&i.EndDate,
-		&i.Cancelled,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
 	return i, err
-}
-
-const getWorkoutsByClubID = `-- name: GetWorkoutsByClubID :many
-SELECT
-    w.id,
-    w.club_id,
-    c.name as club_name,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
-FROM workouts w
-         JOIN clubs c ON w.club_id = c.id
-WHERE w.club_id = $1
-  AND w.is_deleted = false
-  AND ($2::timestamptz IS NULL OR w.start_date >= $2)
-  AND ($3::timestamptz IS NULL OR w.start_date <= $3)
-  AND ($4::boolean IS NULL OR w.cancelled = $4)
-ORDER BY w.start_date
-LIMIT $6
-    OFFSET $5
-`
-
-type GetWorkoutsByClubIDParams struct {
-	ClubID      int64
-	DateFrom    *time.Time
-	DateTo      *time.Time
-	Cancelled   *bool
-	OffsetValue *int32
-	LimitValue  *int32
-}
-
-type GetWorkoutsByClubIDRow struct {
-	ID        int64
-	ClubID    int64
-	ClubName  string
-	StartDate pgtype.Timestamp
-	EndDate   pgtype.Timestamp
-	Cancelled bool
-	CreatedAt pgtype.Timestamp
-	UpdatedAt pgtype.Timestamp
-}
-
-func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error) {
-	rows, err := q.db.Query(ctx, getWorkoutsByClubID,
-		arg.ClubID,
-		arg.DateFrom,
-		arg.DateTo,
-		arg.Cancelled,
-		arg.OffsetValue,
-		arg.LimitValue,
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []GetWorkoutsByClubIDRow{}
-	for rows.Next() {
-		var i GetWorkoutsByClubIDRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.ClubID,
-			&i.ClubName,
-			&i.StartDate,
-			&i.EndDate,
-			&i.Cancelled,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }

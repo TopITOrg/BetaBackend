@@ -14,13 +14,13 @@ create table metrics (
 );
 
 create table metrics_targets(
-    id         bigserial   primary key,
-    metric_id  bigint      not null,
-    user_id    bigint      not null,
-    value      bigint      not null,
-    created_at timestamp   not null default now(),
-    updated_at timestamp   not null default now(),
-    is_deleted boolean     not null default false,
+    id         bigserial            primary key,
+    metric_id  bigint               not null,
+    user_id    bigint               not null,
+    value      double precision     not null,
+    created_at timestamp            not null default now(),
+    updated_at timestamp            not null default now(),
+    is_deleted boolean              not null default false,
 
     constraint fk_metric foreign key (metric_id) references metrics (id) on delete restrict,
     constraint fk_user foreign key (user_id) references users (id) on delete restrict
