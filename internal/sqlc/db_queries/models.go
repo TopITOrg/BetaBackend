@@ -205,8 +205,8 @@ type User struct {
 type Workout struct {
 	ID        int64
 	ClubID    int64
-	StartDate time.Time
-	EndDate   time.Time
+	StartDate *time.Time
+	EndDate   *time.Time
 	Cancelled bool
 	CreatedAt time.Time
 	UpdatedAt time.Time

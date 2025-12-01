@@ -5,8 +5,8 @@ create table workouts
 (
     id              bigserial primary key,
     club_id         bigint not null, 
-    start_date      timestamp not null ,
-    end_date        timestamp not null ,
+    start_date      timestamp,
+    end_date        timestamp,
     cancelled       bool not null default false,
 
     created_at      timestamp not null default now(),

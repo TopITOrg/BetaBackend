@@ -19,6 +19,8 @@ type Querier interface {
 	CheckUExistByEmail(ctx context.Context, email string) (int64, error)
 	CheckUExistByPhoneNum(ctx context.Context, phoneNumber string) (int64, error)
 	CheckUExistBySNLink(ctx context.Context, socialNetworkLink string) (int64, error)
+	CheckUserClubMember(ctx context.Context, arg CheckUserClubMemberParams) (bool, error)
+	CheckUserClubTrainer(ctx context.Context, arg CheckUserClubTrainerParams) (bool, error)
 	CreateClub(ctx context.Context, arg CreateClubParams) (CreateClubRow, error)
 	CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinRequestParams) (CreateClubJoinRequestRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
@@ -29,6 +31,8 @@ type Querier interface {
 	GetClubs(ctx context.Context, arg GetClubsParams) ([]GetClubsRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error)
+	GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDRow, error)
+	GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error)
 	SDeleteClub(ctx context.Context, id int64) error
 	UpdateClub(ctx context.Context, arg UpdateClubParams) error
 	UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) (UpdateClubJoinRequestStatusRow, error)
