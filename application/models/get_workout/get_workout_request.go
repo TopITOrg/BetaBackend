@@ -7,10 +7,10 @@ type GetWorkoutByIDRequest struct {
 }
 
 type GetWorkoutsByClubRequest struct {
-	ClubID    int64      `json:"club_id" binding:"required"`
-	Offset    *int32     `json:"offset,omitempty"`
-	Limit     *int32     `json:"limit,omitempty"`
-	DateFrom  *time.Time `json:"date_from,omitempty"`
-	DateTo    *time.Time `json:"date_to,omitempty"`
-	Cancelled *bool      `json:"cancelled,omitempty"`
+	ClubID    int64      `form:"club_id" json:"club_id" binding:"-"`
+	Offset    *int32     `form:"offset" json:"offset,omitempty"`
+	Limit     *int32     `form:"limit" json:"limit,omitempty"`
+	DateFrom  *time.Time `form:"date_from" json:"date_from,omitempty"`
+	DateTo    *time.Time `form:"date_to" json:"date_to,omitempty"`
+	Cancelled *bool      `form:"cancelled" json:"cancelled,omitempty"`
 }

@@ -42,8 +42,10 @@ SELECT
     w.updated_at
 FROM workouts w
          JOIN clubs c ON w.club_id = c.id
-WHERE w.club_id = @club_id
+WHERE (w.club_id = @club_id OR @club_id = 0)
   AND w.is_deleted = false
+  AND w.start_date IS NOT NULL
+  AND w.end_date IS NOT NULL
   AND (sqlc.narg('date_from')::timestamptz IS NULL OR w.start_date >= sqlc.narg('date_from'))
   AND (sqlc.narg('date_to')::timestamptz IS NULL OR w.start_date <= sqlc.narg('date_to'))
   AND (sqlc.narg('cancelled')::boolean IS NULL OR w.cancelled = sqlc.narg('cancelled'))

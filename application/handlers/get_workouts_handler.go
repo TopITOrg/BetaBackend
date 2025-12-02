@@ -1,14 +1,8 @@
 package handlers
 
 import (
-	"database/sql"
-	"errors"
-	"fmt"
 	"net/http"
-	"sport_platform/application/models/claims"
 	"sport_platform/application/models/get_workout"
-	"sport_platform/application/validation"
-	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -17,87 +11,69 @@ import (
 )
 
 func GetWorkoutsByClubHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
-	claimsRaw, exists := ctx.Get(middleware.ClaimsKey)
+	_, exists := ctx.Get(middleware.ClaimsKey)
 	if !exists {
-		ctx.JSON(
-			http.StatusUnauthorized,
-			gin.H{
-				"message": "Unauthorized",
-			},
-		)
+		ctx.JSON(http.StatusUnauthorized, gin.H{"message": "Unauthorized"})
 		return
 	}
-
-	userClaims := claimsRaw.(claims.UserClaims)
 
 	var request get_workout.GetWorkoutsByClubRequest
+
 	if err := ctx.ShouldBindJSON(&request); err != nil {
-		fmt.Printf("Parsing error: %s", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "can't parse request body",
+			"message": "Invalid request format",
 		})
 		return
 	}
 
-	accessCheck, checkErr := validation.CheckWorkoutAccess(ctx, wrapper, userClaims, request.ClubID)
-	if checkErr != nil {
-		fmt.Printf("Error checking workout access: %s\n", checkErr)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Error checking access rights",
-		})
-		return
+	limit := int32(100)
+	if request.Limit != nil && *request.Limit > 0 {
+		limit = *request.Limit
 	}
 
-	if !accessCheck {
-		ctx.JSON(http.StatusForbidden, gin.H{
-			"message": "Access denied to this workout",
-		})
-		return
+	offset := int32(0)
+	if request.Offset != nil && *request.Offset >= 0 {
+		offset = *request.Offset
 	}
 
 	params := db_queries.GetWorkoutsByClubIDParams{
 		ClubID:      request.ClubID,
-		OffsetValue: request.Offset,
-		LimitValue:  request.Limit,
 		DateFrom:    request.DateFrom,
 		DateTo:      request.DateTo,
 		Cancelled:   request.Cancelled,
+		OffsetValue: &offset,
+		LimitValue:  &limit,
 	}
 
-	workouts, checkErr := wrapper.Db.Queries.GetWorkoutsByClubID(ctx, params)
-	if checkErr != nil {
-		fmt.Printf("Error happened while getting workouts: %s\n", checkErr)
-		switch {
-		case errors.Is(checkErr, sql.ErrNoRows):
-			ctx.JSON(
-				http.StatusNotFound,
-				gin.H{
-					"message": "Workouts not found",
-				},
-			)
-		default:
-			ctx.JSON(
-				http.StatusInternalServerError,
-				gin.H{
-					"message": "Something unusual happened",
-				},
-			)
+	workoutsDB, err := wrapper.Db.Queries.GetWorkoutsByClubID(ctx, params)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Error fetching workouts",
+		})
+		return
+	}
+
+	workoutsResponse := make([]gin.H, 0, len(workoutsDB))
+	for _, w := range workoutsDB {
+		if w.StartDate == nil || w.EndDate == nil {
+			continue
 		}
-		return
+
+		workoutsResponse = append(workoutsResponse, gin.H{
+			"id":         w.ID,
+			"club_id":    w.ClubID,
+			"club_name":  w.ClubName,
+			"start_date": w.StartDate,
+			"end_date":   w.EndDate,
+			"cancelled":  w.Cancelled,
+			"created_at": w.CreatedAt,
+			"updated_at": w.UpdatedAt,
+		})
 	}
 
-	response := get_workout.GetWorkoutsByClubResponse{}
-	mapperMap := mapper.Mapper{}
-	if err := mapperMap.Map(&response.Workouts, workouts); err != nil {
-		fmt.Printf("Error happened while forming a response: %s\n", err)
-		ctx.JSON(
-			http.StatusInternalServerError,
-			gin.H{
-				"message": "Something unusual happened",
-			},
-		)
-		return
-	}
-
-	ctx.JSON(http.StatusOK, response)
+	ctx.JSON(http.StatusOK, gin.H{
+		"workouts": workoutsResponse,
+		"count":    len(workoutsResponse),
+		"message":  "Success",
+	})
 }

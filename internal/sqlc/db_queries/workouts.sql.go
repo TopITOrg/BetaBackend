@@ -152,8 +152,10 @@ SELECT
     w.updated_at
 FROM workouts w
          JOIN clubs c ON w.club_id = c.id
-WHERE w.club_id = $1
+WHERE (w.club_id = $1 OR $1 = 0)
   AND w.is_deleted = false
+  AND w.start_date IS NOT NULL
+  AND w.end_date IS NOT NULL
   AND ($2::timestamptz IS NULL OR w.start_date >= $2)
   AND ($3::timestamptz IS NULL OR w.start_date <= $3)
   AND ($4::boolean IS NULL OR w.cancelled = $4)

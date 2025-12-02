@@ -12,18 +12,7 @@ import (
 )
 
 func CheckWorkoutAccess(ctx *gin.Context, wrapper *service_wrapper.Wrapper, userClaims claims.UserClaims, clubID int64) (bool, error) {
-	if userClaims.Role == shared.Admin {
-		return true, nil
-	}
-
-	isTeacher, checkTeacherErr := wrapper.Db.Queries.CheckUserClubTrainer(ctx, db_queries.CheckUserClubTrainerParams{
-		ID:        clubID,
-		TeacherID: userClaims.ID,
-	})
-	if checkTeacherErr != nil && !errors.Is(checkTeacherErr, sql.ErrNoRows) {
-		return false, checkTeacherErr
-	}
-	if isTeacher {
+	if userClaims.Role == shared.Admin || userClaims.Role == shared.Teacher {
 		return true, nil
 	}
 
