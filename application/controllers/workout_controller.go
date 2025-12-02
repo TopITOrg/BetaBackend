@@ -9,6 +9,9 @@ import (
 
 func WorkoutController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup := engine.Group("/workouts")
+	routerGroup.POST("/create", func(context *gin.Context) {
+		handlers.CreateWorkoutHandler(context, wrapper)
+	})
 	routerGroup.GET("/get", func(context *gin.Context) {
 		handlers.GetWorkoutByIDHandler(context, wrapper)
 	})
