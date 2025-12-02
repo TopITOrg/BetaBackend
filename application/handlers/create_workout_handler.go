@@ -43,6 +43,7 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"message": "Unknown error",
 		})
+		return
 	}
 
 	if !validateOk {
@@ -50,6 +51,7 @@ func CreateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Unknown error",
 		})
+		return
 	}
 
 	workout, workoutCreationError := wrapper.Db.Queries.CreateWorkout(ctx, createParams)
