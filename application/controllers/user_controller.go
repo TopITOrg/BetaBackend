@@ -21,4 +21,7 @@ func UserController(engine *gin.Engine, wrapper *service_wrapper.Wrapper) {
 	routerGroup.PUT("/update", func(context *gin.Context) {
 		handlers.UpdateUserHandler(context, wrapper)
 	})
+	routerGroup.DELETE("/delete", func(context *gin.Context) {
+		handlers.DeleteUserHandler(context, wrapper)
+	})
 }

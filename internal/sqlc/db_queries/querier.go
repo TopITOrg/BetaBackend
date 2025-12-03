@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	DeleteUser(ctx context.Context, id int64) error
 	CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error)
 	CheckExistsClID(ctx context.Context, id int64) (int64, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
