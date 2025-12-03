@@ -1,3 +1,38 @@
+-- name: GetWorkoutByID :one
+SELECT w.id,
+       w.club_id,
+       c.name as club_name,
+       c.teacher_id,
+       w.start_date,
+       w.end_date,
+       w.cancelled,
+       w.created_at,
+       w.updated_at
+FROM workouts w
+         JOIN clubs c ON w.club_id = c.id
+WHERE w.id = $1
+  AND w.is_deleted = false
+LIMIT 1;
+
+
+-- name: UpdateWorkout :one
+UPDATE workouts
+SET start_date = COALESCE(sqlc.narg('start_date'), start_date),
+    end_date   = COALESCE(sqlc.narg('end_date'), end_date),
+    cancelled  = COALESCE(sqlc.narg('cancelled'), cancelled),
+    updated_at = NOW()
+WHERE workouts.id = @id
+  AND is_deleted = false
+RETURNING
+    id,
+    club_id,
+    (SELECT name FROM clubs WHERE id = club_id) as club_name,
+    start_date,
+    end_date,
+    cancelled,
+    created_at,
+    updated_at;
+
 -- name: CreateWorkout :one
 WITH inserted_workout AS (
     INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
@@ -14,21 +49,6 @@ SELECT
     iw.updated_at
 FROM inserted_workout iw
          JOIN clubs c ON iw.club_id = c.id;
--- name: GetWorkoutByID :one
-SELECT
-    w.id,
-    w.club_id,
-    c.name as club_name,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
-FROM workouts w
-         JOIN clubs c ON w.club_id = c.id
-WHERE w.id = $1 AND w.is_deleted = false
-LIMIT 1;
-
 
 -- name: GetWorkoutsByClubID :many
 SELECT

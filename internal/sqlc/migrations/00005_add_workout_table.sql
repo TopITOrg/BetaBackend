@@ -7,7 +7,7 @@ create table workouts
     club_id         bigint not null, 
     start_date      timestamp,
     end_date        timestamp,
-    cancelled       bool not null default false,
+    cancelled       boolean not null default false,
 
     created_at      timestamp not null default now(),
     updated_at      timestamp not null default now(),
@@ -63,5 +63,4 @@ drop table workout_metrics;
 drop table workout_attendees;
 drop table workouts;
 -- +goose StatementEnd
-
 

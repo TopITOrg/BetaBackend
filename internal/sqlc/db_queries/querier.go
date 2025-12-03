@@ -37,6 +37,7 @@ type Querier interface {
 	UpdateClub(ctx context.Context, arg UpdateClubParams) error
 	UpdateClubJoinRequestStatus(ctx context.Context, arg UpdateClubJoinRequestStatusParams) (UpdateClubJoinRequestStatusRow, error)
 	UpdateUser(ctx context.Context, arg UpdateUserParams) (UpdateUserRow, error)
+	UpdateWorkout(ctx context.Context, arg UpdateWorkoutParams) (UpdateWorkoutRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

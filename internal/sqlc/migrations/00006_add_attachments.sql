@@ -1,10 +1,10 @@
 -- +goose Up
 -- +goose StatementBegin
 create table attachment_types (
-    id         bigserial    primary key,
-    name       varchar(128) unique not null,
-    created_at timestamp    not null default now(),
-    is_deleted boolean      not null default false
+                                  id         bigserial    primary key,
+                                  name       varchar(128) unique not null,
+                                  created_at timestamp    not null default now(),
+                                  is_deleted boolean      not null default false
 );
 
 create unique index attachment_types_name_uk
@@ -19,7 +19,7 @@ create table attachments (
     updated_at timestamp    not null default now(),
     is_deleted boolean      not null default false,
 
-    constraint fk_attachment_type foreign key (type_id) references attachment_types (id) on delete restrict
+                             constraint fk_attachment_type foreign key (type_id) references attachment_types (id) on delete restrict
 );
 -- +goose StatementEnd
 

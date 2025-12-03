@@ -1,37 +1,37 @@
 -- +goose Up
 -- +goose StatementBegin
 create table education_levels (
-    id                  bigserial    primary key,
-    name                varchar(128) not null,
-    created_at          timestamp    not null default now(),
-    is_deleted          boolean      not null default false
-    );
+                                  id                  bigserial    primary key,
+                                  name                varchar(128) not null,
+                                  created_at          timestamp    not null default now(),
+                                  is_deleted          boolean      not null default false
+);
 
 create table sport_types (
-    id                  bigserial     primary key,
-    name                varchar(255)  not null,
-    created_at          timestamp     not null default now(),
-    updated_at          timestamp     not null default now(),
-    is_deleted          boolean       not null default false
-    );
+                             id                  bigserial     primary key,
+                             name                varchar(255)  not null,
+                             created_at          timestamp     not null default now(),
+                             updated_at          timestamp     not null default now(),
+                             is_deleted          boolean       not null default false
+);
 
 create table clubs (
-    id                  bigserial    primary key,
-    name                varchar(255) not null,
-    description         text         not null,
-    sport_type_id       bigint       not null,
-    teacher_id          bigint       not null,
-    total_places        int,
-    place               text         not null,
-    education_level_id  bigint       not null,
-    required_workout_per_week int    not null,
-    created_at          timestamp    not null default now(),
-    updated_at          timestamp    not null default now(),
-    is_deleted          boolean      not null default false,
-    constraint fk_club_sport_type foreign key (sport_type_id) references sport_types (id) on delete restrict,
-    constraint fk_club_teacher foreign key (teacher_id) references users (id) on delete restrict,
-    constraint fk_club_edu_level foreign key (education_level_id) references education_levels (id) on delete restrict
-    );
+                       id                  bigserial    primary key,
+                       name                varchar(255) not null,
+                       description         text         not null,
+                       sport_type_id       bigint       not null,
+                       teacher_id          bigint       not null,
+                       total_places        int,
+                       place               text         not null,
+                       education_level_id  bigint       not null,
+                       required_workout_per_week int    not null,
+                       created_at          timestamp    not null default now(),
+                       updated_at          timestamp    not null default now(),
+                       is_deleted          boolean      not null default false,
+                       constraint fk_club_sport_type foreign key (sport_type_id) references sport_types (id) on delete restrict,
+                       constraint fk_club_teacher foreign key (teacher_id) references users (id) on delete restrict,
+                       constraint fk_club_edu_level foreign key (education_level_id) references education_levels (id) on delete restrict
+);
 
 
 create table reviews (
