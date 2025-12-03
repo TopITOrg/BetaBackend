@@ -71,8 +71,8 @@ type Event struct {
 	ID             int64
 	Name           string
 	Description    string
-	StartDate      pgtype.Timestamp
-	EndDate        pgtype.Timestamp
+	StartDate      time.Time
+	EndDate        time.Time
 	LiveStreamLink *string
 	SportTypeID    int64
 	CreatorID      int64
@@ -136,7 +136,7 @@ type MetricsTarget struct {
 	ID        int64
 	MetricID  int64
 	UserID    int64
-	Value     interface{}
+	Value     float64
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	IsDeleted bool

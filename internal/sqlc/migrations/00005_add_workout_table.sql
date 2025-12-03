@@ -4,19 +4,18 @@
 create table workouts
 (
     id              bigserial primary key,
-    club_id         bigint not null,
+    club_id         bigint not null, 
     start_date      timestamp,
     end_date        timestamp,
     cancelled       boolean not null default false,
 
-    created_at      timestamp,
-    updated_at      timestamp,
+    created_at      timestamp not null default now(),
+    updated_at      timestamp not null default now(),
     is_deleted      boolean not null default false,
 
     constraint fk_workout_club foreign key (club_id) references clubs (id) on delete restrict
 
 );
-
 
 
 
@@ -28,8 +27,8 @@ create table workout_attendees
     visited         boolean not null default false,
     review          text,
 
-    created_at      timestamp,
-    updated_at      timestamp,
+    created_at      timestamp not null default now(),
+    updated_at      timestamp not null default now(),
     is_deleted      boolean not null default false,
 
     constraint fk_workout_attendee_workout foreign key (workout_id) references workouts (id) on delete restrict,
@@ -42,18 +41,18 @@ create unique index workout_attendees_workout_request_uk
 
 create table workout_metrics
 (
-    workout_attendee_id       bigint not null,
-    metric_id                 bigint not null,
-    value                     double precision not null,
+  workout_attendee_id       bigint not null,
+  metric_id                 bigint not null,
+  value                     double precision not null,
+  
+  created_at                timestamp not null default now(),
+  updated_at                timestamp not null default now(),
+  is_deleted                boolean not null default false,
 
-    created_at                timestamp,
-    updated_at                timestamp,
-    is_deleted                boolean not null default false,
 
-
-    primary key (workout_attendee_id, metric_id),
-    constraint fk_workout_metric_attendee foreign key (workout_attendee_id) references workout_attendees (id) on delete restrict,
-    constraint fk_workout_metric_metric foreign key (metric_id) references metrics (id) on delete restrict
+  primary key (workout_attendee_id, metric_id),
+  constraint fk_workout_metric_attendee foreign key (workout_attendee_id) references workout_attendees (id) on delete restrict,
+  constraint fk_workout_metric_metric foreign key (metric_id) references metrics (id) on delete restrict
 );
 -- +goose StatementEnd
 

@@ -10,19 +10,22 @@ sql:
         sql_package: "pgx/v5"
         emit_pointers_for_null_types: true
         overrides:
-          - column: "*.created_at"
-            go_type: "time.Time"
-          - column: "*.updated_at"
-            go_type: "time.Time"
-          - column: "workouts.start_date"
+          - db_type: "pg_catalog.timestamp"
             go_type:
-              import: "time"
-              type: "Time"
+              type: "time.Time"
+          - db_type: "pg_catalog.timestamp"
+            nullable: true
+            go_type:
+              type: "time.Time"
+              pointer: true
+          - db_type: "timestamptz"
+            go_type:
+              type: "time.Time"
+          - db_type: "timestamptz"
+            nullable: true
+            go_type:
+              type: "time.Time"
               pointer: true
           - column: "workouts.end_date"
             go_type:
-              import: "time"
-              type: "Time"
-              pointer: true
-          - column: "*.birth_date"
-            go_type: "time.Time"
+              type: "*[]byte"

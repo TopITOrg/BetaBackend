@@ -35,17 +35,21 @@ create table clubs (
 
 
 create table reviews (
-                         id         bigserial   primary key,
-                         rating     int         not null,
-                         content    text        not null,
-                         creator_id bigint      not null,
-                         club_id    bigint      not null,
-                         created_at timestamp   not null default now(),
-                         updated_at timestamp   not null default now(),
-                         is_deleted boolean     not null default false,
-                         constraint fk_review_creator foreign key (creator_id) references users (id) on delete restrict,
-                         constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict
+    id         bigserial   primary key,
+    rating     int         not null,
+    content    text        not null,
+    creator_id bigint      not null,
+    club_id    bigint      not null,
+    created_at timestamp   not null default now(),
+    updated_at timestamp   not null default now(),
+    is_deleted boolean     not null default false,
+    constraint fk_review_creator foreign key (creator_id) references users (id) on delete restrict,
+    constraint fk_review_club foreign key (club_id) references clubs (id) on delete restrict
 );
+
+create unique index review_creator_club_uk
+    on reviews (creator_id, club_id)
+    where is_deleted = false;
 
 create unique index clubs_name_uk
     on clubs (name)
