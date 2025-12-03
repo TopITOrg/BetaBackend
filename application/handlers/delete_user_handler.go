@@ -13,7 +13,7 @@ import (
 )
 
 func CheckDeleteAuth(userClaims claims.UserClaims, targetUserID int64) error {
-	if userClaims.Role == string(shared.Admin) {
+	if shared.UserRole(userClaims.Role) == shared.Admin {
 		return nil
 	}
 

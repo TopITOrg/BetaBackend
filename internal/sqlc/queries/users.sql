@@ -114,3 +114,10 @@ SELECT COUNT(*) FROM users WHERE social_network_link = @social_network_link;
 
 -- name: CheckUExistByPhoneNum :one
 SELECT COUNT(*) FROM users WHERE phone_number = @phone_number;
+
+-- name: DeleteUser :exec
+UPDATE users
+SET
+    is_deleted = true,
+    updated_at = now()
+WHERE id = @id AND is_deleted = false;

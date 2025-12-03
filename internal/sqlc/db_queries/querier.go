@@ -9,7 +9,6 @@ import (
 )
 
 type Querier interface {
-	DeleteUser(ctx context.Context, id int64) error
 	CheckEducationLevelIdExists(ctx context.Context, id *int64) (int64, error)
 	CheckExistsClID(ctx context.Context, id int64) (int64, error)
 	CheckExistsClName(ctx context.Context, name string) (int64, error)
@@ -26,6 +25,7 @@ type Querier interface {
 	CreateClubJoinRequest(ctx context.Context, arg CreateClubJoinRequestParams) (CreateClubJoinRequestRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (CreateWorkoutRow, error)
+	DeleteUser(ctx context.Context, id int64) error
 	GetClubByID(ctx context.Context, id int64) (GetClubByIDRow, error)
 	GetClubJoinRequest(ctx context.Context, id int64) (GetClubJoinRequestRow, error)
 	GetClubJoinRequests(ctx context.Context, arg GetClubJoinRequestsParams) ([]GetClubJoinRequestsRow, error)
