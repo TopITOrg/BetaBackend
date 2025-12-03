@@ -6,7 +6,6 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/update_workout"
 	"sport_platform/application/validation"
-	"sport_platform/internal/mapper"
 	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 	"sport_platform/internal/sqlc/db_queries"
@@ -67,17 +66,21 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	var updateParams *db_queries.UpdateWorkoutParams
-	mapperMap := mapper.Mapper{}
-	if err := mapperMap.Map(&updateParams, request); err != nil {
-		fmt.Printf("Error mapping request to updateParams: %s\n", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Error processing request",
-		})
-		return
+	updateParams := db_queries.UpdateWorkoutParams{
+		ID: request.ID,
 	}
 
-	updatedWorkout, updatedWorkoutErr := wrapper.Db.Queries.UpdateWorkout(ctx, *updateParams)
+	if request.StartDate != nil {
+		updateParams.StartDate = request.StartDate
+	}
+	if request.EndDate != nil {
+		updateParams.EndDate = request.EndDate
+	}
+	if request.Cancelled != nil {
+		updateParams.Cancelled = request.Cancelled
+	}
+
+	updatedWorkout, updatedWorkoutErr := wrapper.Db.Queries.UpdateWorkout(ctx, updateParams)
 	if updatedWorkoutErr != nil {
 		fmt.Printf("Error updating workout: %s\n", updatedWorkoutErr)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
@@ -86,13 +89,23 @@ func UpdateWorkoutHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 		return
 	}
 
-	var response update_workout.UpdateWorkoutResponse
-	if err := mapperMap.Map(&response, updatedWorkout); err != nil {
-		fmt.Printf("Error mapping updatedWorkout to response: %s\n", err)
+	if updatedWorkout.StartDate == nil || updatedWorkout.EndDate == nil {
+		fmt.Printf("Updated workout has nil dates: %v\n", updatedWorkout)
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Error processing request",
+			"message": "Updated workout has nil dates",
 		})
 		return
+	}
+
+	response := update_workout.UpdateWorkoutResponse{
+		ID:        updatedWorkout.ID,
+		ClubID:    updatedWorkout.ClubID,
+		ClubName:  updatedWorkout.ClubName,
+		StartDate: *updatedWorkout.StartDate,
+		EndDate:   *updatedWorkout.EndDate,
+		Cancelled: updatedWorkout.Cancelled,
+		CreatedAt: updatedWorkout.CreatedAt,
+		UpdatedAt: updatedWorkout.UpdatedAt,
 	}
 
 	ctx.JSON(
