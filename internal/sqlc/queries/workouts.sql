@@ -14,6 +14,7 @@ WHERE w.id = $1
   AND w.is_deleted = false
 LIMIT 1;
 
+
 -- name: UpdateWorkout :one
 UPDATE workouts
 SET start_date = COALESCE(sqlc.narg('start_date'), start_date),
@@ -32,13 +33,6 @@ RETURNING
     created_at,
     updated_at;
 
-
--- name: CheckUserClubMember :one
-SELECT EXISTS(SELECT 1
-              FROM club_join_requests
-              WHERE club_id = $1
-                AND user_id = $2
-                AND status = 'approved') AS is_member;
 -- name: CreateWorkout :one
 WITH inserted_workout AS (
     INSERT INTO workouts (club_id, start_date, end_date, created_at, updated_at)
@@ -55,21 +49,6 @@ SELECT
     iw.updated_at
 FROM inserted_workout iw
          JOIN clubs c ON iw.club_id = c.id;
--- name: GetWorkoutByID :one
-SELECT
-    w.id,
-    w.club_id,
-    c.name as club_name,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
-FROM workouts w
-         JOIN clubs c ON w.club_id = c.id
-WHERE w.id = $1 AND w.is_deleted = false
-LIMIT 1;
-
 
 -- name: GetWorkoutsByClubID :many
 SELECT

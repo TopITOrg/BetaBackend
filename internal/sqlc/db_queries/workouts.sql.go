@@ -11,11 +11,6 @@ import (
 )
 
 const checkUserClubMember = `-- name: CheckUserClubMember :one
-SELECT EXISTS(SELECT 1
-              FROM club_join_requests
-              WHERE club_id = $1
-                AND user_id = $2
-                AND status = 'approved') AS is_member
 SELECT EXISTS(
     SELECT 1 FROM club_join_requests
     WHERE club_id = $1 AND user_id = $2 AND status = 'approved'
@@ -34,20 +29,6 @@ func (q *Queries) CheckUserClubMember(ctx context.Context, arg CheckUserClubMemb
 	return is_member, err
 }
 
-const getWorkoutByID = `-- name: GetWorkoutByID :one
-SELECT w.id,
-       w.club_id,
-       c.name as club_name,
-       c.teacher_id,
-       w.start_date,
-       w.end_date,
-       w.cancelled,
-       w.created_at,
-       w.updated_at
-FROM workouts w
-         JOIN clubs c ON w.club_id = c.id
-WHERE w.id = $1
-  AND w.is_deleted = false
 const checkUserClubTrainer = `-- name: CheckUserClubTrainer :one
 SELECT EXISTS(
     SELECT 1 FROM clubs
@@ -117,18 +98,19 @@ func (q *Queries) CreateWorkout(ctx context.Context, arg CreateWorkoutParams) (C
 }
 
 const getWorkoutByID = `-- name: GetWorkoutByID :one
-SELECT
-    w.id,
-    w.club_id,
-    c.name as club_name,
-    w.start_date,
-    w.end_date,
-    w.cancelled,
-    w.created_at,
-    w.updated_at
+SELECT w.id,
+       w.club_id,
+       c.name as club_name,
+       c.teacher_id,
+       w.start_date,
+       w.end_date,
+       w.cancelled,
+       w.created_at,
+       w.updated_at
 FROM workouts w
          JOIN clubs c ON w.club_id = c.id
-WHERE w.id = $1 AND w.is_deleted = false
+WHERE w.id = $1
+  AND w.is_deleted = false
 LIMIT 1
 `
 
@@ -161,33 +143,6 @@ func (q *Queries) GetWorkoutByID(ctx context.Context, id int64) (GetWorkoutByIDR
 	return i, err
 }
 
-const updateWorkout = `-- name: UpdateWorkout :one
-UPDATE workouts
-SET start_date = COALESCE($1, start_date),
-    end_date   = COALESCE($2, end_date),
-    cancelled  = COALESCE($3, cancelled),
-    updated_at = NOW()
-WHERE workouts.id = $4
-  AND is_deleted = false
-RETURNING
-    id,
-    club_id,
-    (SELECT name FROM clubs WHERE id = club_id) as club_name,
-    start_date,
-    end_date,
-    cancelled,
-    created_at,
-    updated_at
-`
-
-type UpdateWorkoutParams struct {
-	StartDate *time.Time
-	EndDate   *time.Time
-	Cancelled *bool
-	ID        int64
-}
-
-type UpdateWorkoutRow struct {
 const getWorkoutsByClubID = `-- name: GetWorkoutsByClubID :many
 SELECT
     w.id,
@@ -232,25 +187,6 @@ type GetWorkoutsByClubIDRow struct {
 	UpdatedAt time.Time
 }
 
-func (q *Queries) UpdateWorkout(ctx context.Context, arg UpdateWorkoutParams) (UpdateWorkoutRow, error) {
-	row := q.db.QueryRow(ctx, updateWorkout,
-		arg.StartDate,
-		arg.EndDate,
-		arg.Cancelled,
-		arg.ID,
-	)
-	var i UpdateWorkoutRow
-	err := row.Scan(
-		&i.ID,
-		&i.ClubID,
-		&i.ClubName,
-		&i.StartDate,
-		&i.EndDate,
-		&i.Cancelled,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
 func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClubIDParams) ([]GetWorkoutsByClubIDRow, error) {
 	rows, err := q.db.Query(ctx, getWorkoutsByClubID,
 		arg.ClubID,
@@ -285,4 +221,62 @@ func (q *Queries) GetWorkoutsByClubID(ctx context.Context, arg GetWorkoutsByClub
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateWorkout = `-- name: UpdateWorkout :one
+UPDATE workouts
+SET start_date = COALESCE($1, start_date),
+    end_date   = COALESCE($2, end_date),
+    cancelled  = COALESCE($3, cancelled),
+    updated_at = NOW()
+WHERE workouts.id = $4
+  AND is_deleted = false
+RETURNING
+    id,
+    club_id,
+    (SELECT name FROM clubs WHERE id = club_id) as club_name,
+    start_date,
+    end_date,
+    cancelled,
+    created_at,
+    updated_at
+`
+
+type UpdateWorkoutParams struct {
+	StartDate *time.Time
+	EndDate   *time.Time
+	Cancelled *bool
+	ID        int64
+}
+
+type UpdateWorkoutRow struct {
+	ID        int64
+	ClubID    int64
+	ClubName  string
+	StartDate *time.Time
+	EndDate   *time.Time
+	Cancelled bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (q *Queries) UpdateWorkout(ctx context.Context, arg UpdateWorkoutParams) (UpdateWorkoutRow, error) {
+	row := q.db.QueryRow(ctx, updateWorkout,
+		arg.StartDate,
+		arg.EndDate,
+		arg.Cancelled,
+		arg.ID,
+	)
+	var i UpdateWorkoutRow
+	err := row.Scan(
+		&i.ID,
+		&i.ClubID,
+		&i.ClubName,
+		&i.StartDate,
+		&i.EndDate,
+		&i.Cancelled,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

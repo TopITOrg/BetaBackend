@@ -9,6 +9,8 @@ sql:
         out: "db_queries"
         sql_package: "pgx/v5"
         emit_pointers_for_null_types: true
+        emit_interface: true
+        emit_empty_slices: true
         overrides:
           - db_type: "pg_catalog.timestamp"
             go_type:
@@ -26,6 +28,10 @@ sql:
             go_type:
               type: "time.Time"
               pointer: true
-          - column: "workouts.end_date"
+          - db_type: "bytea"
+            go_type:
+              type: "[]byte"
+          - db_type: "bytea"
+            nullable: true
             go_type:
               type: "*[]byte"
