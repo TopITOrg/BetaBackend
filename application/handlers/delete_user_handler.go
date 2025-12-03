@@ -7,6 +7,7 @@ import (
 	"sport_platform/application/models/claims"
 	"sport_platform/application/models/delete_user"
 	"sport_platform/application/models/shared"
+	"sport_platform/internal/middleware"
 	"sport_platform/internal/service_wrapper"
 
 	"github.com/gin-gonic/gin"
@@ -37,21 +38,15 @@ func DeleteUserHandler(ctx *gin.Context, wrapper *service_wrapper.Wrapper) {
 
 	userID := request.ID
 
-	userClaimsInterface, exists := ctx.Get("userClaims")
+	claimsRaw, exists := ctx.Get(middleware.ClaimsKey)
 	if !exists {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
-			"message": "User not authenticated",
+			"message": "Authorization required",
 		})
 		return
 	}
 
-	currentUserClaims, ok := userClaimsInterface.(claims.UserClaims)
-	if !ok {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Invalid user claims",
-		})
-		return
-	}
+	currentUserClaims := claimsRaw.(claims.UserClaims)
 
 	if err := CheckDeleteAuth(currentUserClaims, userID); err != nil {
 		ctx.JSON(http.StatusForbidden, gin.H{
