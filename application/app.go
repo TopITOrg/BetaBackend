@@ -99,6 +99,8 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 			"http://localhost:3001",
 			"http://127.0.0.1:3000",
 			"http://127.0.0.1:3001",
+			"http://89.169.180.95:3000",
+			"http://89.169.180.95:3001",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
 		AllowHeaders:     []string{"Content-Type", "Authorization", "Origin", "Accept", "X-Requested-With"},
@@ -119,7 +121,7 @@ func (appl *Application) Configure(engine *gin.Engine) error {
 func (appl *Application) Run() {
 	engine := gin.New()
 	engine.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:3000", "http://127.0.0.1:3000"},
+		AllowOrigins:     []string{"http://localhost:3000", "http://127.0.0.1:3000", "http://89.169.180.95:3000", "http://89.169.180.95:3001"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "Accept"},
 		AllowCredentials: true,

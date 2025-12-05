@@ -6,7 +6,7 @@ services:
     env_file:
       - "./env/postgres.env"
     volumes:
-      - pg_data:/data/postgres
+      - pg_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
@@ -33,12 +33,12 @@ services:
 
   frontend:
     build:
-      context: C:\Users\User\WebstormProjects #your path to your frontend dockerfile (Костя учти)
+      context: /home/teapot/sport-project/frontend/BetaFrontend #your path to your frontend dockerfile (Костя учти)
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8080
+      - NEXT_PUBLIC_API_URL=http://89.169.180.95:8080
     networks:
       - shared
     depends_on:
